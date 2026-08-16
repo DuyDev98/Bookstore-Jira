@@ -72,3 +72,4 @@ app.listen(PORT, () => {
 
 // Load environment variables
 // Middleware configured: body-parser, cors
+// Standard API Response handler
