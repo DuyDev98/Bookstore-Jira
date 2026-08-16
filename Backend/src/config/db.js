@@ -36,3 +36,4 @@ export const getPool = async () => {
     throw err;
   }
 };
+// Fixed connection pool timeout settings
