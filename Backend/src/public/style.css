@@ -1,0 +1,819 @@
+/* ===== TOPBAR (màu xanh lá như mẫu) ===== */
+.topbar {
+  background-color: #4B7900;
+  color: #fff;
+  font-size: 15px;
+  padding: 8px 16px;
+}
+.topbar .top-left span,
+.topbar .top-right span {
+  color: #fff;
+}
+.topbar .top-right span {
+  margin-left: 12px;
+}
+
+/* === Nút trong TOPBAR === */
+.btn-topbar {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 6px;
+  padding: 4px 8px;
+  transition: none;
+}
+.btn-topbar:hover {
+  cursor: pointer;
+}
+.btn-topbar:active {
+  transform: none;
+}
+
+/* ===== HEADER / LOGO ===== */
+header {
+  background: #fff;
+  padding: 14px 0;
+  box-shadow: none;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+header .container {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* === Logo === */
+.btn-logo {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: none;
+}
+.btn-logo:hover {
+  cursor: pointer;
+}
+.btn-logo:active {
+  transform: none;
+}
+
+/* === Giỏ hàng (chỉ phần này phóng nhẹ) === */
+.btn-cart {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.btn-cart:hover {
+  transform: scale(1.1);
+}
+.btn-cart:active {
+  transform: scale(0.95);
+}
+.btn-cart img {
+  width: 38px;
+  height: 38px;
+}
+
+/* ===== Ô TÌM KIẾM ===== */
+.search-box {
+  display: flex;
+  align-items: center;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 30px;
+  overflow: hidden;
+  border: 1px solid #d9cfa2;
+  background: #fff;
+  height: 46px;
+}
+.search-box .form-control {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 10px 18px;
+  font-size: 14px;
+  color: #333;
+  height: 46px;
+  box-shadow: none;
+}
+.search-box .form-control::placeholder {
+  color: #9a9a9a;
+  opacity: 1;
+}
+.search-box .btn {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 0 22px;
+  height: 46px;
+  border-radius: 0 30px 30px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  box-shadow: none;
+  transition: none;
+  cursor: pointer;
+}
+.search-box .btn:hover,
+.search-box .btn:focus,
+.search-box .btn:active {
+  background: #000 !important;
+  color: #fff !important;
+  cursor: pointer;
+  transform: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+
+/* === Banner chính === */
+.banner-main-img {
+  width: 100%;
+  height: 60vh;              /* chiều cao ổn định */
+  object-fit: cover;          /* ảnh cắt đều, không méo */
+  object-position: center;    /* canh giữa nội dung */
+  border-radius: 10px;
+  display: block;
+}
+
+/* === 2 banner nhỏ === */
+.promo-wrap {
+  height: 26vh;               /* chiều cao khớp */
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;          /* quan trọng: ép hình khớp khung */
+  object-position: center;    /* canh giữa ảnh */
+  border-radius: 10px;
+  transition: transform 0.25s ease;
+}
+
+.promo-img:hover {
+  transform: scale(1.04);
+}
+
+/* Responsive cho banner */
+@media (max-width: 991px) {
+  .banner-main-img {
+    height: 40vh;
+  }
+  .promo-wrap {
+    height: 20vh;
+  }
+}
+
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 991px) {
+  .carousel .carousel-item img {
+    height: 45vh !important;
+  }
+  .promo-wrap {
+    height: 15vh !important;
+  }
+}
+@media (max-width: 576px) {
+  .banner-row {
+    flex-direction: column;
+  }
+  .carousel .carousel-item img {
+    height: 35vh !important;
+  }
+  .promo-wrap {
+    height: 14vh !important;
+  }
+}
+
+/* ===================================================== */
+/* === PHẦN BỔ SUNG THEO 5 YÊU CẦU CỦA BẠN ============ */
+/* ===================================================== */
+
+/* === 1. NỀN CHÍNH HỒNG NHẠT HƠI NGẢ TRẮNG === */
+body {
+  background-color: #fff6f8 !important;
+}
+
+/* === 2. SIDEBAR DANH MỤC SÁCH === */
+.sidebar {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+}
+.sidebar h6 {
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.sidebar ul.categories li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  white-space: nowrap;
+  line-height: 1.7;
+  padding: 6px 0;
+  border-bottom: 1px solid #f2f2f2;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.sidebar ul.categories li:hover {
+  background-color: #fceef1;
+  color: #e53935;
+}
+
+/* === 3. KHUNG CHỨA 4 CUỐN SÁCH === */
+.section-box {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.08);
+}
+
+/* === 4. CARD SÁCH === */
+.book-card {
+  border: 1px solid #f0f0f0;
+  border-radius: 10px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.book-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.book-card img {
+  height: 250px;
+  width: 100%;
+  object-fit: cover;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+.book-card .card-body {
+  flex-grow: 1;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.book-card .card-title {
+  min-height: 38px;
+  margin-bottom: 6px;
+}
+
+/* === 5. GIÁ TIỀN === */
+.price {
+  text-align: left;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.price .sale {
+  color: #e53935;
+  font-weight: 600;
+  margin-right: 6px;
+}
+.price .original {
+  color: #666;
+  text-decoration: line-through;
+  font-size: 14px;
+}
+
+/* === TIÊU ĐỀ MỤC SÁCH === */
+.section-title {
+  font-weight: 700;
+  color: #333;
+  border-left: 4px solid #e53935;
+  padding-left: 8px;
+  margin-bottom: 16px;
+}
+
+/* === HUY HIỆU GIẢM GIÁ  === */
+.badge-corner {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+.badge-corner .badge {
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+/* ===== NÚT GIỎ HÀNG TRONG CARD SÁCH ===== */
+.btn-add-cart {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background-color: #4B7900;
+  border: none;
+  color: #fff;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.25s ease;
+}
+
+/* Khi hover vào card thì hiện nút */
+.book-card:hover .btn-add-cart {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Hiệu ứng khi hover vào nút */
+.btn-add-cart:hover {
+  background-color: #5da60a;
+  transform: scale(1.1);
+}
+
+/* ===================================================== */
+/* === CÂN ĐỐI LẠI SIDEBAR VÀ BANNER =================== */
+/* ===================================================== */
+#sidebar {
+  flex: 0 0 21% !important;
+  max-width: 21% !important;
+}
+main.col-md-10 {
+  flex: 0 0 79% !important;
+  max-width: 79% !important;
+}
+@media (max-width: 991px) {
+  #sidebar {
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+  main.col-md-10 {
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+}
+
+/* === SÁCH BÁN CHẠY TRONG SIDEBAR === */
+.bestseller-box {
+    background-color: #fff;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.04);
+    padding: 12px;
+}
+.bestseller-title::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40%;
+    height: 2px;
+    background-color: #dc3545;
+    border-radius: 2px;
+}
+.bestseller-item {
+    transition: background 0.2s ease;
+    border-radius: 6px;
+    padding: 4px 6px;
+}
+.bestseller-item:hover {
+    background-color: #fceef1;
+}
+
+/* KHUNG ẢNH VÀ BADGE (ĐÃ SỬA) */
+.bestseller-item .book-thumb {
+    position: relative; /* QUAN TRỌNG: để định vị badge con */
+    display: block;
+}
+
+/* ẢNH */
+.bestseller-item img {
+    width: 70px;
+    height: 90px;
+    object-fit: cover;
+    border: 1px solid #f1f1f1;
+    border-radius: 6px;
+    display: block;
+}
+
+/* NHÃN GIẢM GIÁ (BADGE OVERLAY) */
+.discount-badge-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: #dc3545; /* Màu đỏ */
+    color: white;
+    font-size: 0.7rem; /* Chữ nhỏ */
+    font-weight: bold;
+    padding: 2px 5px;
+    border-radius: 0 0 5px 0; /* Bo góc dưới bên phải */
+    z-index: 10;
+    line-height: 1.2;
+}
+/* KẾT THÚC KHUNG ẢNH VÀ BADGE (ĐÃ SỬA) */
+
+.bestseller-item .price {
+    margin-top: 2px;
+}
+.bestseller-item .price .sale {
+    color: #e53935;
+    font-weight: 600;
+    margin-right: 4px;
+}
+.bestseller-item .price .original {
+    color: #666;
+    text-decoration: line-through;
+    font-size: 13px;
+}
+
+/* ====== DANH MỤC CÓ MENU CON ====== */
+.sidebar ul.categories li {
+  position: relative;
+  padding: 8px 10px;
+  border-bottom: 1px solid #f2f2f2;
+  cursor: pointer;
+  transition: background 0.25s ease;
+  color: #222;
+  font-size: 15px;
+}
+
+/* Chỉ đổi nền xám nhẹ khi hover, KHÔNG đổi màu chữ */
+.sidebar ul.categories li:hover {
+  background-color: #f7f7f7;
+  color: #222;
+}
+
+/* Submenu ẩn mặc định */
+.sidebar ul.categories li .submenu {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 100%;
+  min-width: 210px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  padding: 6px 0;
+  z-index: 999;
+}
+
+/* Hiện submenu khi hover */
+.sidebar ul.categories li:hover > .submenu {
+  display: block;
+}
+
+/* Các mục trong submenu */
+.sidebar ul.categories li .submenu li {
+  padding: 8px 14px;
+  border: none;
+  white-space: nowrap;
+  transition: background 0.25s ease;
+}
+
+/* Hover submenu chỉ đổi nền xám nhẹ */
+.sidebar ul.categories li .submenu li:hover {
+  background-color: #f2f2f2;
+}
+
+/* ====== MŨI TÊN “›” ====== */
+.chev {
+  font-weight: bold;
+  color: #999;
+  transition: transform 0.2s ease;
+}
+
+/* Mũi tên quay sang phải khi hover danh mục cha */
+.has-submenu:hover .chev {
+  transform: translateX(4px);
+}
+
+
+/* ===== HỘP LỌC THEO GIÁ ===== */
+.filter-box {
+  border: 1px solid #eee; /* Viền trắng nhạt */
+  background-color: #fff; /* Nền trắng */
+  border-radius: 12px; /* Bo góc nhẹ */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); /* Đổ bóng nhẹ */
+  padding: 12px;
+}
+
+/* Ô radio & checkbox màu xám */
+.price-radio,
+.promo-checkbox {
+  accent-color: #999; /* Màu xám nhẹ */
+}
+
+/* ===== NÚT TÌM KIẾM ===== */
+.btn-search {
+  background-color: #4B7900 !important; /* Nền xanh lá như topbar */
+  color: #fff !important;               /* Chữ trắng */
+  border: none !important;              /* Không viền */
+  border-radius: 8px;                   /* Bo góc */
+  width: 100%;                          /* Chiếm hết chiều ngang */
+  padding: 8px 0;                       /* Chiều cao */
+  font-weight: 600;                     /* Chữ đậm */
+  cursor: pointer;                      /* Dạng bàn tay khi trỏ chuột */
+}
+
+
+
+/* Nút "Xem thêm" */
+.btn-view-more {
+  background-color: #4B7900; /* Xanh lá như topbar */
+  color: #fff;               /* Chữ trắng */
+  border: none;
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  
+  /* Bỏ gạch chân mặc định của thẻ a */
+  text-decoration: none !important; 
+  
+  /* Căn giữa icon và chữ */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  
+  /* Hiệu ứng chuyển mượt (chỉ màu sắc, không phải vị trí) */
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Khi di chuột vào (Hover) */
+.btn-view-more:hover {
+  background-color: #3b6000; /* Xanh đậm hơn chút */
+  color: #fff !important; /* QUAN TRỌNG: Giữ nguyên chữ trắng */
+  box-shadow: 0 4px 10px rgba(75, 121, 0, 0.3); /* Bóng đổ nhẹ màu xanh */
+  cursor: pointer;
+  /* Đã xóa transform: translateY(-2px); để nút đứng yên */
+}
+
+/* Khi click chuột (Active) */
+.btn-view-more:active {
+  box-shadow: none;
+}
+
+
+/* --- STYLE CHO GIỎ HÀNG --- */
+
+/* Nút số lượng (+ -) */
+.btn-qty {
+    border: 1px solid #ddd;
+    background: #fff;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.btn-qty:hover {
+    background: #f8f9fa;
+    border-color: #ccc;
+}
+.qty-input {
+    width: 40px;
+    height: 30px;
+    border: 1px solid #ddd;
+    border-left: none;
+    border-right: none;
+    text-align: center;
+    outline: none;
+    font-size: 14px;
+}
+
+/* Nút xóa (X) */
+.btn-remove {
+    color: #333;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.btn-remove:hover {
+    color: #d92127;
+}
+
+/* Link tiếp tục mua hàng */
+.text-warning {
+    color: #d35400 !important; /* Màu cam đất giống ảnh */
+}
+
+
+
+
+
+/* Sidebar tiện ích */
+.service-box {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+}
+
+/* Button Custom */
+.btn-warning-custom {
+    background-color: #f7941e;
+    color: #fff;
+    border: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+.btn-warning-custom:hover {
+    background-color: #d87c0f;
+    color: #fff;
+}
+
+.btn-dark-custom {
+    background-color: #333;
+    color: #fff;
+    border: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+.btn-dark-custom:hover {
+    background-color: #000;
+}
+
+/* Giá tiền */
+.price-text {
+    color: #d92127; 
+    font-size: 24px;
+    font-weight: 700;
+}
+.old-price {
+    text-decoration: line-through;
+    color: #999;
+    font-size: 16px;
+}
+
+/* Ảnh Thumbnails - ĐÃ SỬA */
+.thumb-img {
+    width: 60px;
+    height: 80px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 1px solid #eee;
+    
+    /* 👇 ĐÃ SỬA: Đổi 0.6 thành 1 (hoặc xóa dòng này đi cũng được) */
+    opacity: 1; 
+    
+    transition: 0.2s;
+}
+
+.thumb-img:hover, 
+.thumb-img.active {
+    border-color: #f7941e;
+    transform: scale(1.05);
+}
+
+
+/* --- STYLE CHO TRANG THANH TOÁN --- */
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.payment-option {
+    transition: all 0.2s;
+}
+
+.payment-option:hover {
+    background-color: #f8f9fa;
+    border-color: #4B7900 !important; /* Màu xanh chủ đạo */
+}
+
+/* Khi radio được chọn, đổi màu viền box */
+.form-check-input:checked + label {
+    color: #4B7900;
+}
+.form-check-input:checked ~ div { /* Hiện thông tin banking */
+    display: block !important; 
+}
+/* --- SLIDER SÁCH (CAROUSEL) --- */
+.book-slider-wrapper {
+    position: relative; /* Quan trọng để định vị nút con */
+    padding: 0 40px;    /* Chừa chỗ cho 2 nút bấm */
+}
+
+.book-slider-container {
+    display: flex;            /* Xếp các sách thành hàng ngang */
+    gap: 20px;               /* Khoảng cách giữa các sách */
+    overflow-x: auto;        /* Cho phép cuộn ngang */
+    scroll-behavior: smooth; /* Hiệu ứng cuộn mượt mà */
+    padding-bottom: 10px;
+    
+    /* Ẩn thanh cuộn (Scrollbar) cho đẹp */
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;     /* Firefox */
+}
+.book-slider-container::-webkit-scrollbar {
+    display: none;             /* Chrome, Safari, Opera */
+}
+
+/* Định dạng từng thẻ sách trong slider */
+.book-slider-item {
+    flex: 0 0 auto;           /* Không cho thẻ co giãn, giữ nguyên kích thước */
+    width: 220px;             /* Chiều rộng cố định của một cuốn sách */
+}
+
+/* Nút mũi tên lướt trái/phải */
+.slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.slider-btn:hover {
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+.slider-btn.prev { left: -10px; }
+.slider-btn.next { right: -10px; }
+/* --- SIDEBAR STYLE (GIỐNG ẢNH CŨ) --- */
+
+/* Mỗi dòng danh mục */
+.category-item {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f0f0f0; /* Đường kẻ mờ giữa các dòng */
+    cursor: pointer;
+    position: relative; /* Để định vị menu con */
+    transition: background-color 0.2s;
+}
+
+/* Hiệu ứng khi di chuột vào dòng danh mục */
+.category-item:hover {
+    background-color: #f8f9fa; /* Màu nền xám nhẹ giống ảnh */
+}
+
+/* Mũi tên > bên phải */
+.category-item i {
+    font-size: 10px;
+    color: #aaa;
+}
+
+/* --- MENU CON (SUBMENU) --- */
+.category-item .submenu {
+    display: none; /* Ẩn mặc định */
+    position: absolute;
+    top: 0;
+    left: 100%; /* Hiện bên phải */
+    width: 230px;
+    background: #fff;
+    list-style: none;
+    padding: 5px 0;
+    margin: 0;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    z-index: 1000;
+}
+
+/* Hiện menu con khi di chuột */
+.category-item:hover .submenu {
+    display: block;
+}
+
+/* Link trong menu con */
+.category-item .submenu li a {
+    display: block;
+    padding: 8px 15px;
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+}
+
+.category-item .submenu li a:hover {
+    background-color: #fceef1; /* Màu hồng nhạt khi di chuột menu con */
+    color: #d32f2f;
+}
+
+
+
+
