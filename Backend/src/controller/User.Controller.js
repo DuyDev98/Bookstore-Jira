@@ -63,4 +63,4 @@ export const createAdmin = async (req, res) => {
   } catch (e) {
     return res.status(500).json({ message: e.message });
   }
-};
+};// Endpoint: /auth/me to fetch current profile
