@@ -64,3 +64,4 @@ export const createAdmin = async (req, res) => {
     return res.status(500).json({ message: e.message });
   }
 };// Endpoint: /auth/me to fetch current profile
+// Sanitize user response: remove password_hash
