@@ -25,3 +25,4 @@ export const requireAdmin = (req, res, next) => {
     if (req.user && req.user.isAdmin) next();
     else res.status(403).json({ status: "ERR", message: "Không có quyền Admin" });
 };// Handle missing Bearer prefix gracefully
+// checkPermission middleware logic
