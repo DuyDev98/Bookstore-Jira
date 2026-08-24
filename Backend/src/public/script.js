@@ -615,3 +615,4 @@ window.addEventListener("DOMContentLoaded", () => {
     loadBookDetail();
     loadCartPage();
 });
+// Client validation for email & password length
