@@ -616,3 +616,4 @@ window.addEventListener("DOMContentLoaded", () => {
     loadCartPage();
 });
 // Client validation for email & password length
+// Store JWT token in localStorage and attach headers
