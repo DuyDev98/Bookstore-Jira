@@ -60,4 +60,4 @@ const updateKH = (idOrUsername, updateData) => {
   });
 };
 // Nhớ export đủ 3 hàm
-export default { createKH, getAllKH, getKHById, updateKH };
+export default { createKH, getAllKH, getKHById, updateKH };// Optimized JOIN query for customer and user profile
