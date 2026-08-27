@@ -618,3 +618,4 @@ window.addEventListener("DOMContentLoaded", () => {
 // Client validation for email & password length
 // Store JWT token in localStorage and attach headers
 // Alert toast on mismatch confirm password
+// Edit Profile form logic (FullName, Address, Phone)
