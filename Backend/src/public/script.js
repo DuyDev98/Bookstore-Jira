@@ -619,3 +619,4 @@ window.addEventListener("DOMContentLoaded", () => {
 // Store JWT token in localStorage and attach headers
 // Alert toast on mismatch confirm password
 // Edit Profile form logic (FullName, Address, Phone)
+// Regex validate Vietnam phone number (10 digits)
