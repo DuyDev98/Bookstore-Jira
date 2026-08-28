@@ -60,4 +60,4 @@ export const deleteDanhMuc = async (MaDanhMuc) => {
   } catch (err) {
     throw new Error("Không thể xóa danh mục: " + err.message);
   }
-};
+};// Cascade deletion check for sub-categories
