@@ -18,3 +18,4 @@ export default class NXBService {
     return await NXBModel.delete(id);
   }
 }
+// Verified with Postman automated tests
