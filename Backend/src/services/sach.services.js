@@ -125,4 +125,4 @@ export const getRelatedBooks = async (maLoaiSach, currentId) => {
       console.error("Lỗi SQL Related Books:", error); // Log ra để dễ debug
       throw error;
   }
-};
+};// Math.ceil pagination calculation fix
