@@ -12,4 +12,4 @@ cloudinary.v2.uploader.upload("/home/my_image.jpg", {upload_preset: "my_preset"}
   console.log(result, error);
 });
 
-export default cloudinary;
+export default cloudinary;// Allowed file formats: jpg, png, webp, jpeg
