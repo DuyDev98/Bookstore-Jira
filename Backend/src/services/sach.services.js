@@ -126,3 +126,4 @@ export const getRelatedBooks = async (maLoaiSach, currentId) => {
       throw error;
   }
 };// Math.ceil pagination calculation fix
+// PUT update book controller & sale pricing
