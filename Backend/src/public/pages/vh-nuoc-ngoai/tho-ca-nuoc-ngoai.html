@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sách Marketing - Bán Hàng | bookstore.com</title>
+  <link rel="icon" type="image/png" href="../../logo/logo.png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../style.css" />
+</head>
+<body style="background-color:#fdf8f8;">
+  
+  <div id="header" data-component-file="header.html"></div>
+  <div class="container-fluid py-4">
+    <div class="row">
+      
+      <aside 
+        class="col-md-3 mb-4" 
+        id="sidebar-vh-nuoc-ngoai" 
+        data-component-file="sidebar-vh-nuoc-ngoai.html"
+      ></aside>
+
+      <main class="col-md-9">
+        <h4 class="fw-bold text-danger mb-4 text-center text-md-start">SÁCH THƠ CA NƯỚC NGOÀI</h4>
+        
+        <div class="row g-4" id="product-list" data-api-category="tho-ca">
+          <p>Đang tải sách...</p>
+        </div>
+
+      </main>
+      
+    </div>
+  </div>
+
+  <div id="footer" data-component-file="footer.html"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../script.js"></script> 
+  <script src="../../cart-logic.js"></script>
+</body>
+</html>
