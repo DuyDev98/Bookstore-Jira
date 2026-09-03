@@ -620,3 +620,4 @@ window.addEventListener("DOMContentLoaded", () => {
 // Alert toast on mismatch confirm password
 // Edit Profile form logic (FullName, Address, Phone)
 // Regex validate Vietnam phone number (10 digits)
+// Filter and sorting event handlers
