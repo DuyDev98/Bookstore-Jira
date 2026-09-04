@@ -9,3 +9,4 @@ router.post("/remove", CartDetailController.remove);
 router.get("/:MaGioHang", CartDetailController.get);
 
 export default router;
+// Delete single cart item
