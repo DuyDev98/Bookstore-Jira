@@ -14,3 +14,4 @@ export const CartService = {
     return rows[0];
   },
 };
+// Accumulate quantity logic on duplicate item add
