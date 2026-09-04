@@ -10,4 +10,4 @@ router.post("/update", verifyToken, CartController.updateItem);
 router.post("/remove", verifyToken, CartController.removeItem);
 router.get("/:MaKH", verifyToken, CartController.get); // Frontend vẫn gọi link cũ nên giữ :MaKH nhưng Controller sẽ dùng Token
 
-export default router;
+export default router;// Clear entire cart
