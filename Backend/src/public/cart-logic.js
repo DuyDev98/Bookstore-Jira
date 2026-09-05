@@ -263,3 +263,4 @@ if (document.getElementById("cart-body")) {
     loadCartPage();
 }// Subtotal and total calculation logic
 // Check session & show Toast notification
+// toFixed(2) format fix for floating point numbers
