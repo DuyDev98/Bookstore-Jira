@@ -261,4 +261,4 @@ async function updateCartBadge() {
 // Tự động chạy khi ở trang giỏ hàng
 if (document.getElementById("cart-body")) {
     loadCartPage();
-}
+}// Subtotal and total calculation logic
