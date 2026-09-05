@@ -262,3 +262,4 @@ async function updateCartBadge() {
 if (document.getElementById("cart-body")) {
     loadCartPage();
 }// Subtotal and total calculation logic
+// Check session & show Toast notification
