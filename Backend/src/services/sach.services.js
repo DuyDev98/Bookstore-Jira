@@ -128,3 +128,4 @@ export const getRelatedBooks = async (maLoaiSach, currentId) => {
 };// Math.ceil pagination calculation fix
 // PUT update book controller & sale pricing
 // Soft delete handling for books
+// Search books by title and author query
