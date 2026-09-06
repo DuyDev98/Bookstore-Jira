@@ -621,3 +621,4 @@ window.addEventListener("DOMContentLoaded", () => {
 // Edit Profile form logic (FullName, Address, Phone)
 // Regex validate Vietnam phone number (10 digits)
 // Filter and sorting event handlers
+// Render search results grid
