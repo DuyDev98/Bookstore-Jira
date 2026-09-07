@@ -622,3 +622,4 @@ window.addEventListener("DOMContentLoaded", () => {
 // Regex validate Vietnam phone number (10 digits)
 // Filter and sorting event handlers
 // Render search results grid
+// Search input debounce live suggestion query
