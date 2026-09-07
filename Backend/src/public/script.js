@@ -623,3 +623,4 @@ window.addEventListener("DOMContentLoaded", () => {
 // Filter and sorting event handlers
 // Render search results grid
 // Search input debounce live suggestion query
+// Click outside handler to dismiss search suggestions
