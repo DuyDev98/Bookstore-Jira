@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -497,14 +497,17 @@
         } catch(e) { }
     }
 
+    let allCommentsList = [];
+    let currentCommentPage = 1;
+    const commentsPerPage = 6;
+
     // 2. Hàm tải bình luận (Có Lọc)
-    async function loadComments() {
+    async function loadComments(resetPage = true) {
         try {
             const keyword = document.getElementById("searchInput").value;
             const status = document.getElementById("filterStatus").value;
             const bookId = document.getElementById("filterBook").value;
 
-            // Tạo URL query string
             const params = new URLSearchParams();
             if(keyword) params.append("q", keyword);
             if(status) params.append("status", status);
@@ -513,11 +516,25 @@
             const res = await fetch(`${API_URL}/all?${params.toString()}`);
             const data = await res.json();
             
-            const tbody = document.querySelector("table tbody");
-            tbody.innerHTML = ""; 
+            if (resetPage) currentCommentPage = 1;
+            allCommentsList = (data.status === "OK" && Array.isArray(data.data)) ? data.data : [];
+            updateCommentView();
+        } catch (e) { console.error(e); }
+    }
 
-            if (data.status === "OK" && data.data.length > 0) {
-                data.data.forEach(cmt => {
+    function updateCommentView() {
+        renderCommentsTable(allCommentsList);
+        renderCommentPagination(allCommentsList);
+    }
+
+    function renderCommentsTable(list) {
+        const tbody = document.querySelector("table tbody");
+        tbody.innerHTML = ""; 
+
+        if (list.length > 0) {
+            const startIndex = (currentCommentPage - 1) * commentsPerPage;
+            const pageItems = list.slice(startIndex, startIndex + commentsPerPage);
+            pageItems.forEach(cmt => {
                     const row = document.createElement("tr");
                     
                     let statusBadge = '';
@@ -558,14 +575,31 @@
                     `;
                     tbody.appendChild(row);
                 });
-            } else {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Không tìm thấy kết quả nào.</td></tr>`;
-            }
-        } catch (e) { console.error(e); }
+        } else {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Không tìm thấy kết quả nào.</td></tr>`;
+        }
+    } // end renderCommentsTable
+
+    function renderCommentPagination(list) {
+        const paginationUl = document.querySelector(".pagination");
+        if (!paginationUl) return;
+        const totalPages = Math.ceil(list.length / commentsPerPage);
+        if (window.renderSmartPagination) {
+            window.renderSmartPagination(paginationUl, currentCommentPage, totalPages, (page) => {
+                changeCommentPage(page);
+            });
+        }
+    }
+
+    function changeCommentPage(page) {
+        const totalPages = Math.ceil(allCommentsList.length / commentsPerPage);
+        if (page < 1 || page > totalPages) return;
+        currentCommentPage = page;
+        updateCommentView();
     }
 
     async function updateStatus(id, status) {
-        try { await fetch(`${API_URL}/status/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) }); loadComments(); } catch (e) {}
+        try { await fetch(`${API_URL}/status/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) }); loadComments(false); } catch (e) {}
     }
 
     async function deleteComment(id) {

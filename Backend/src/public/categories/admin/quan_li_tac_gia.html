@@ -1,5 +1,6 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +16,8 @@
             padding-top: 57px;
             background-color: #f5f6f8;
             margin-left: 240px;
-            overflow-x: hidden; /* Ẩn thanh cuộn ngang của toàn trang */
+            overflow-x: hidden;
+            /* Ẩn thanh cuộn ngang của toàn trang */
         }
 
         .sidebar {
@@ -51,7 +53,7 @@
         }
 
         .main-content {
-            
+
             padding: 20px;
         }
 
@@ -69,6 +71,7 @@
         }
     </style>
 </head>
+
 <body>
 
     <!-- NAVBAR -->
@@ -79,11 +82,12 @@
             <div class="d-flex ms-auto">
                 <ul class="navbar-nav">
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-circle"></i> Chào, Admin!
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                           <li><a class="dropdown-item text-danger" href="#" onclick="adminLogout()">Đăng xuất</a></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="adminLogout()">Đăng xuất</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -146,15 +150,14 @@
             <main class="main-content">
 
                 <!-- TIÊU ĐỀ + NÚT THÊM -->
-                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <div
+                    class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                     <div>
                         <h1 class="h2 mb-0">Quản lý Tác giả</h1>
                         <small class="text-muted">Quản lý danh sách tác giả, năm sinh, quê quán, năm mất,…</small>
                     </div>
-                    <button id="openAddAuthorBtn"
-                            class="btn btn-primary"
-                            data-bs-toggle="modal"
-                            data-bs-target="#authorModal">
+                    <button id="openAddAuthorBtn" class="btn btn-primary" data-bs-toggle="modal"
+                        data-bs-target="#authorModal">
                         <i class="bi bi-plus-circle"></i> Thêm tác giả
                     </button>
                 </div>
@@ -195,7 +198,7 @@
                     </li>
                 </ul>
             </nav>
-        </div>  
+        </div>
     </div>
 
     <!-- MODAL THÊM / SỬA TÁC GIẢ -->
@@ -211,12 +214,14 @@
                     <form id="authorForm" class="row g-3">
                         <div class="col-md-4">
                             <label for="authorCode" class="form-label fw-semibold">Mã tác giả</label>
-                            <input type="text" class="form-control shadow-sm" id="authorCode" placeholder="Tự tăng" disabled>
+                            <input type="text" class="form-control shadow-sm" id="authorCode" placeholder="Tự tăng"
+                                disabled>
                         </div>
 
                         <div class="col-md-8">
                             <label for="authorName" class="form-label fw-semibold">Tên tác giả</label>
-                            <input type="text" class="form-control shadow-sm" id="authorName" placeholder="Nhập tên tác giả..." required>
+                            <input type="text" class="form-control shadow-sm" id="authorName"
+                                placeholder="Nhập tên tác giả..." required>
                         </div>
 
                         <div class="col-md-4">
@@ -226,12 +231,14 @@
 
                         <div class="col-md-4">
                             <label for="authorDeath" class="form-label fw-semibold">Năm mất</label>
-                            <input type="number" class="form-control shadow-sm" id="authorDeath" placeholder="Nếu còn sống thì để trống">
+                            <input type="number" class="form-control shadow-sm" id="authorDeath"
+                                placeholder="Nếu còn sống thì để trống">
                         </div>
 
                         <div class="col-md-4">
                             <label for="authorQueQuan" class="form-label fw-semibold">Quê quán</label>
-                            <input type="text" class="form-control shadow-sm" id="authorQueQuan" placeholder="VD: Việt Nam">
+                            <input type="text" class="form-control shadow-sm" id="authorQueQuan"
+                                placeholder="VD: Việt Nam">
                         </div>
                     </form>
                 </div>
@@ -249,88 +256,88 @@
 
     <!-- SCRIPT GỌI API TÁC GIẢ -->
     <script>
-    // --- CẤU HÌNH PHÂN TRANG ---
-    let allAuthors = []; // Chứa toàn bộ dữ liệu từ API
-    let currentPage = 1; // Trang hiện tại
-    const rowsPerPage = 15; // Số lượng tác giả mỗi trang (15 dòng)
+        // --- CẤU HÌNH PHÂN TRANG ---
+        let allAuthors = []; // Chứa toàn bộ dữ liệu từ API
+        let currentPage = 1; // Trang hiện tại
+        const rowsPerPage = 15; // Số lượng tác giả mỗi trang (15 dòng)
 
-    // Biến cho Modal và Form
-    let isEditing = false;
-    let editingId = null;
+        // Biến cho Modal và Form
+        let isEditing = false;
+        let editingId = null;
 
-    document.addEventListener("DOMContentLoaded", () => {
-        loadAuthors();
+        document.addEventListener("DOMContentLoaded", () => {
+            loadAuthors();
 
-        const addBtn = document.getElementById("openAddAuthorBtn");
-        const saveBtn = document.getElementById("saveAuthorButton");
-        const form = document.getElementById("authorForm");
+            const addBtn = document.getElementById("openAddAuthorBtn");
+            const saveBtn = document.getElementById("saveAuthorButton");
+            const form = document.getElementById("authorForm");
 
-        // Mở modal ở chế độ THÊM
-        addBtn.addEventListener("click", () => {
-            isEditing = false;
-            editingId = null;
-            form.reset();
-            document.getElementById("authorCode").value = "";
-            document.getElementById("authorModalLabel").textContent = "Thêm tác giả";
+            // Mở modal ở chế độ THÊM
+            addBtn.addEventListener("click", () => {
+                isEditing = false;
+                editingId = null;
+                form.reset();
+                document.getElementById("authorCode").value = "";
+                document.getElementById("authorModalLabel").textContent = "Thêm tác giả";
+            });
+
+            // Xử lý sự kiện nút LƯU
+            saveBtn.addEventListener("click", handleSaveAuthor);
         });
 
-        // Xử lý sự kiện nút LƯU
-        saveBtn.addEventListener("click", handleSaveAuthor);
-    });
+        // 1. Tải danh sách tác giả từ API
+        async function loadAuthors() {
+            try {
+                const res = await fetch("/api/tacgia");
 
-    // 1. Tải danh sách tác giả từ API
-    async function loadAuthors() {
-        try {
-            const res = await fetch("/api/tacgia");
-            
-            if (!res.ok) {
-                throw new Error("Không thể lấy danh sách tác giả");
+                if (!res.ok) {
+                    throw new Error("Không thể lấy danh sách tác giả");
+                }
+
+                const authors = await res.json();
+
+                // Lưu dữ liệu vào biến toàn cục và render lần đầu
+                allAuthors = authors;
+                updateView();
+
+            } catch (err) {
+                console.error("Lỗi khi tải danh sách tác giả:", err);
+                // alert("Không thể lấy danh sách tác giả"); // Có thể bật lên nếu cần
+            }
+        }
+
+        // --- HÀM MỚI: Điều phối hiển thị (Bảng + Phân trang) ---
+        function updateView() {
+            renderAuthors(allAuthors);
+            renderPagination(allAuthors);
+        }
+
+        // 2. Render bảng (Đã cập nhật phân trang)
+        function renderAuthors(list) {
+            const tbody = document.getElementById("authorTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = "";
+
+            // Tính toán vị trí cắt mảng
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = startIndex + rowsPerPage;
+
+            // Lấy dữ liệu cho trang hiện tại
+            const pageItems = list.slice(startIndex, endIndex);
+
+            if (pageItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4">Không có dữ liệu</td></tr>`;
+                return;
             }
 
-            const authors = await res.json();
-            
-            // Lưu dữ liệu vào biến toàn cục và render lần đầu
-            allAuthors = authors; 
-            updateView(); 
-
-        } catch (err) {
-            console.error("Lỗi khi tải danh sách tác giả:", err);
-            // alert("Không thể lấy danh sách tác giả"); // Có thể bật lên nếu cần
-        }
-    }
-
-    // --- HÀM MỚI: Điều phối hiển thị (Bảng + Phân trang) ---
-    function updateView() {
-        renderAuthors(allAuthors);
-        renderPagination(allAuthors);
-    }
-
-    // 2. Render bảng (Đã cập nhật phân trang)
-    function renderAuthors(list) {
-        const tbody = document.getElementById("authorTableBody");
-        if (!tbody) return;
-        tbody.innerHTML = "";
-
-        // Tính toán vị trí cắt mảng
-        const startIndex = (currentPage - 1) * rowsPerPage;
-        const endIndex = startIndex + rowsPerPage;
-        
-        // Lấy dữ liệu cho trang hiện tại
-        const pageItems = list.slice(startIndex, endIndex);
-
-        if (pageItems.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4">Không có dữ liệu</td></tr>`;
-            return;
-        }
-
-        pageItems.forEach(tg => {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
+            pageItems.forEach(tg => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
                 <td><strong>${tg.MaTG}</strong></td>
                 <td>${tg.TenTG}</td>
                 <td>${tg.NamSinh || "—"}</td>
                 <td>${tg.QueQuan || "—"}</td>
-                <td>${tg.NamMat  || "—"}</td>
+                <td>${tg.NamMat || "—"}</td>
                 <td class="text-center">
                     <button class="btn btn-sm btn-outline-warning ms-1" onclick="startEditAuthor(${tg.MaTG})">
                         <i class="bi bi-pencil-square"></i> Sửa
@@ -340,141 +347,122 @@
                     </button>
                 </td>
             `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    // --- HÀM MỚI: Render thanh phân trang ---
-    function renderPagination(list) {
-        const paginationUl = document.querySelector('.pagination');
-        if (!paginationUl) return;
-        paginationUl.innerHTML = "";
-
-        const totalPages = Math.ceil(list.length / rowsPerPage);
-
-        // Nếu chỉ có 1 trang hoặc không có dữ liệu thì ẩn phân trang
-        if (totalPages <= 1) return;
-
-        // Nút Trang trước
-        const prevLi = document.createElement('li');
-        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
-        prevLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Trang trước</a>`;
-        paginationUl.appendChild(prevLi);
-
-        // Các nút số trang
-        for (let i = 1; i <= totalPages; i++) {
-            const li = document.createElement('li');
-            li.className = `page-item ${i === currentPage ? 'active' : ''}`;
-            li.innerHTML = `<a class="page-link" href="#" onclick="changePage(${i})">${i}</a>`;
-            paginationUl.appendChild(li);
-        }
-
-        // Nút Trang sau
-        const nextLi = document.createElement('li');
-        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
-        nextLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Trang sau</a>`;
-        paginationUl.appendChild(nextLi);
-    }
-
-    // --- HÀM MỚI: Xử lý chuyển trang ---
-    function changePage(page) {
-        const totalPages = Math.ceil(allAuthors.length / rowsPerPage);
-        if (page < 1 || page > totalPages) return;
-        
-        currentPage = page;
-        updateView();
-    }
-
-    // 3. Hàm xử lý lưu (Tách ra để code gọn hơn)
-    async function handleSaveAuthor() {
-        const TenTG   = document.getElementById("authorName").value.trim();
-        const NamSinh = document.getElementById("authorBirth").value || null;
-        const NamMat  = document.getElementById("authorDeath").value || null;
-        const QueQuan = document.getElementById("authorQueQuan").value || null;
-
-        if (!TenTG) {
-            alert("Vui lòng nhập tên tác giả");
-            return;
-        }
-
-        try {
-            let url  = "/api/tacgia";
-            let method = "POST";
-
-            if (isEditing && editingId != null) {
-                url    = `/api/tacgia/${editingId}`;
-                method = "PUT";
-            }
-
-            const res = await fetch(url, {
-                method,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ TenTG, NamSinh, NamMat, QueQuan })
+                tbody.appendChild(tr);
             });
+        }
 
-            if (!res.ok) {
-                alert("Không thể lưu tác giả");
+        // --- HÀM MỚI: Render thanh phân trang ---
+        function renderPagination(list) {
+            const paginationUl = document.querySelector('.pagination');
+            if (!paginationUl) return;
+            const totalPages = Math.ceil(list.length / rowsPerPage);
+            if (window.renderSmartPagination) {
+                window.renderSmartPagination(paginationUl, currentPage, totalPages, (page) => {
+                    changePage(page);
+                });
+            }
+        }
+
+        // --- HÀM MỚI: Xử lý chuyển trang ---
+        function changePage(page) {
+            const totalPages = Math.ceil(allAuthors.length / rowsPerPage);
+            if (page < 1 || page > totalPages) return;
+
+            currentPage = page;
+            updateView();
+        }
+
+        // 3. Hàm xử lý lưu (Tách ra để code gọn hơn)
+        async function handleSaveAuthor() {
+            const TenTG = document.getElementById("authorName").value.trim();
+            const NamSinh = document.getElementById("authorBirth").value || null;
+            const NamMat = document.getElementById("authorDeath").value || null;
+            const QueQuan = document.getElementById("authorQueQuan").value || null;
+
+            if (!TenTG) {
+                alert("Vui lòng nhập tên tác giả");
                 return;
             }
 
-            // Đóng modal và tải lại dữ liệu
-            bootstrap.Modal.getInstance(document.getElementById("authorModal")).hide();
-            await loadAuthors();
+            try {
+                let url = "/api/tacgia";
+                let method = "POST";
 
-        } catch (err) {
-            console.error("Lỗi khi gọi API lưu tác giả:", err);
-            alert("Đã xảy ra lỗi hệ thống");
-        }
-    }
+                if (isEditing && editingId != null) {
+                    url = `/api/tacgia/${editingId}`;
+                    method = "PUT";
+                }
 
-    // 4. Sửa: lấy dữ liệu + mở modal
-    async function startEditAuthor(id) {
-        try {
-            // Tìm trong mảng local trước để đỡ gọi API (tối ưu hóa)
-            let tg = allAuthors.find(item => item.MaTG == id);
-            
-            // Nếu không tìm thấy trong mảng (hiếm gặp), gọi API
-            if (!tg) {
-                const res = await fetch(`/api/tacgia/${id}`);
-                if (!res.ok) return alert("Không tìm thấy tác giả");
-                tg = await res.json();
+                const res = await fetch(url, {
+                    method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ TenTG, NamSinh, NamMat, QueQuan })
+                });
+
+                if (!res.ok) {
+                    alert("Không thể lưu tác giả");
+                    return;
+                }
+
+                // Đóng modal và tải lại dữ liệu
+                bootstrap.Modal.getInstance(document.getElementById("authorModal")).hide();
+                await loadAuthors();
+
+            } catch (err) {
+                console.error("Lỗi khi gọi API lưu tác giả:", err);
+                alert("Đã xảy ra lỗi hệ thống");
             }
-
-            isEditing = true;
-            editingId = id;
-
-            document.getElementById("authorModalLabel").textContent = "Sửa tác giả";
-            document.getElementById("authorCode").value      = tg.MaTG;
-            document.getElementById("authorName").value      = tg.TenTG;
-            document.getElementById("authorBirth").value     = tg.NamSinh || "";
-            document.getElementById("authorDeath").value     = tg.NamMat || "";
-            document.getElementById("authorQueQuan").value   = tg.QueQuan || "";
-
-            const modal = new bootstrap.Modal(document.getElementById("authorModal"));
-            modal.show();
-
-        } catch (err) {
-            console.error("Lỗi load tác giả:", err);
         }
-    }
 
-    // 5. Xóa tác giả
-    async function deleteAuthor(id) {
-        if (!confirm("Bạn có chắc muốn xóa tác giả này?")) return;
+        // 4. Sửa: lấy dữ liệu + mở modal
+        async function startEditAuthor(id) {
+            try {
+                // Tìm trong mảng local trước để đỡ gọi API (tối ưu hóa)
+                let tg = allAuthors.find(item => item.MaTG == id);
 
-        try {
-            const res = await fetch(`/api/tacgia/${id}`, { method: "DELETE" });
-            if (!res.ok) {
-                alert("Không thể xóa tác giả (có thể đang có sách liên kết)");
-                return;
+                // Nếu không tìm thấy trong mảng (hiếm gặp), gọi API
+                if (!tg) {
+                    const res = await fetch(`/api/tacgia/${id}`);
+                    if (!res.ok) return alert("Không tìm thấy tác giả");
+                    tg = await res.json();
+                }
+
+                isEditing = true;
+                editingId = id;
+
+                document.getElementById("authorModalLabel").textContent = "Sửa tác giả";
+                document.getElementById("authorCode").value = tg.MaTG;
+                document.getElementById("authorName").value = tg.TenTG;
+                document.getElementById("authorBirth").value = tg.NamSinh || "";
+                document.getElementById("authorDeath").value = tg.NamMat || "";
+                document.getElementById("authorQueQuan").value = tg.QueQuan || "";
+
+                const modal = new bootstrap.Modal(document.getElementById("authorModal"));
+                modal.show();
+
+            } catch (err) {
+                console.error("Lỗi load tác giả:", err);
             }
-            // Load lại dữ liệu sau khi xóa
-            await loadAuthors();
-        } catch (err) {
-            console.error("Lỗi khi xóa tác giả:", err);
         }
-    }
-</script>
+
+        // 5. Xóa tác giả
+        async function deleteAuthor(id) {
+            if (!confirm("Bạn có chắc muốn xóa tác giả này?")) return;
+
+            try {
+                const res = await fetch(`/api/tacgia/${id}`, { method: "DELETE" });
+                if (!res.ok) {
+                    alert("Không thể xóa tác giả (có thể đang có sách liên kết)");
+                    return;
+                }
+                // Load lại dữ liệu sau khi xóa
+                await loadAuthors();
+            } catch (err) {
+                console.error("Lỗi khi xóa tác giả:", err);
+            }
+        }
+    </script>
 
 </body>
+
 </html>

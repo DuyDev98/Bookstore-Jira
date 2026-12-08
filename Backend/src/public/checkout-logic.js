@@ -287,7 +287,7 @@ async function submitOrder(orderData) {
 
     if (res.ok && (result.status === "OK" || result.success)) {
       alert("🎉 Đặt hàng thành công! Cảm ơn bạn.");
-      window.location.href = "../index.html";
+      window.location.href = "profile.html#orders";
     } else {
       alert("❌ Đặt hàng thất bại: " + (result.message || "Lỗi server"));
     }

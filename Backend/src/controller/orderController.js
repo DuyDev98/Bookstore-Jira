@@ -1,7 +1,12 @@
-import * as orderService from "../services/orderService.js"; // Import Service thay vì Model
+import * as orderService from "../services/OrderService.js"; // Import Service thay vì Model
 
 export const getAllOrders = async (req, res) => {
   try {
+    const maKH = req.query.maKH || req.query.MaKH;
+    if (maKH) {
+      const orders = await orderService.getOrdersByCustomer(maKH);
+      return res.status(200).json(orders);
+    }
     const orders = await orderService.getAllOrders();
     res.status(200).json(orders);
   } catch (error) {
@@ -47,6 +52,25 @@ export const cancelOrder = async (req, res) => {
     res.status(400).json({ message: error.message });
   }
 };
+
+export const removeOrderItem = async (req, res) => {
+  try {
+    const { id, bookId } = req.params;
+
+    const newTotal = await orderService.removeOrderItem(id, bookId);
+
+    res.status(200).json({ 
+      message: "Đã xóa sản phẩm khỏi đơn hàng thành công!",
+      newTotal: newTotal 
+    });
+  } catch (error) {
+    if (error.message.includes("Không thể xóa")) {
+      return res.status(400).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Lỗi server", error: error.message });
+  }
+};
+
 export const createOrder = async (req, res) => {
   try {
     const {
@@ -101,3 +125,30 @@ export const getTopSelling = async (req, res) => {
     res.status(500).json({ message: "Lỗi server", error: error.message });
   }
 };
+
+export const getOrdersByCustomer = async (req, res) => {
+  try {
+    const { maKH } = req.params;
+    if (!maKH) {
+      return res.status(400).json({ message: "Thiếu mã khách hàng" });
+    }
+    const orders = await orderService.getOrdersByCustomer(maKH);
+    res.status(200).json(orders);
+  } catch (error) {
+    res.status(500).json({ message: "Lỗi server", error: error.message });
+  }
+};
+
+// Alias OrderController theo đúng chuẩn Sequence Diagram UC20, UC21, UC22
+export const OrderController = {
+  getAllOrders,
+  getOrderDetails,
+  updateOrderStatus,
+  cancelOrder,
+  removeOrderItem,
+  createOrder,
+  getTopSelling,
+  getOrdersByCustomer,
+};
+
+export default OrderController;

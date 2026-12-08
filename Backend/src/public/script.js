@@ -146,11 +146,20 @@ async function loadComponent(id, file) {
             const tr = el.querySelector(".top-right");
             if (tr) {
                 if (CURRENT_USER_INFO) {
+                    const displayName = CURRENT_USER_INFO.hoTen || CURRENT_USER_INFO.username;
+                    const avatarHtml = CURRENT_USER_INFO.photoUrl
+                        ? `<img src="${CURRENT_USER_INFO.photoUrl}" alt="Avatar" class="rounded-circle me-1 border border-light" style="width: 22px; height: 22px; object-fit: cover;">`
+                        : `<i class="bi bi-person-circle"></i>`;
+
                     tr.innerHTML = `
                     <div class="d-flex align-items-center">
-                       <a href="${root}pages/profile.html" class="text-white fw-bold me-2 text-decoration-none" title="Xem thông tin tài khoản">
-                         <i class="bi bi-person-circle"></i> Xin chào, ${CURRENT_USER_INFO.username}
+                       <a href="${root}pages/profile.html" class="text-white fw-bold me-2 text-decoration-none d-flex align-items-center" title="Xem thông tin tài khoản">
+                         ${avatarHtml} <span class="ms-1">Xin chào, ${displayName}</span>
                        </a>
+                        <span class="text-white mx-2">|</span>
+                        <a href="${root}pages/profile.html#orders" class="text-white text-decoration-none me-2" title="Xem lịch sử đơn hàng">
+                          <i class="bi bi-box-seam"></i> Đơn hàng
+                        </a>
                         <span class="text-white mx-2">|</span>
                         <a href="#" onclick="logoutUser()" class="text-white text-decoration-none fw-bold" style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">
                             Đăng xuất <i class="bi bi-box-arrow-right"></i>
@@ -195,13 +204,13 @@ function renderBooks(container, books) {
         // --- SỬA LOGIC HIỂN THỊ GIÁ TẠI ĐÂY ---
         const isSale = b.PhanTramGiamGia > 0;
         const badgeHTML = isSale ? `<span class="badge bg-danger position-absolute top-0 start-0 m-2">-${b.PhanTramGiamGia}%</span>` : '';
-        
+
         // Nếu có sale: Hiện GiaSale màu đỏ, GiaBan gạch ngang. Nếu không: Hiện GiaBan bình thường.
-        const priceHTML = isSale ? 
+        const priceHTML = isSale ?
             `<div class="d-flex align-items-center justify-content-between mb-2">
                 <span class="text-danger fw-bold">${formatCurrency(b.GiaSale)}</span>
                 <small class="text-decoration-line-through text-muted" style="font-size:11px">${formatCurrency(b.GiaBan)}</small>
-            </div>` : 
+            </div>` :
             `<div class="mb-2"><span class="text-danger fw-bold">${formatCurrency(b.GiaBan)}</span></div>`;
 
         html += `
@@ -337,26 +346,155 @@ const CATEGORY_MAP = {
     "tho-ca": 12,
     "tieu-thuyet": 13,
     "bi-quyet-lam-dep": 14,
-    "gia-dinh-hanh-phuc": 15,   
-           // Gom nhóm
-    "nha-o-vat-nuoi": 16,    
-    
-    "hoc-lam-nguoi": 17,      
-    
-    "danh-nhan": 18,            
-    
-    "tam-ly-ky-nang-song": 19,   
-    "pt-ban-than": 19,           
-    
-    "sach-giao-khoa": 20,     
-    
-    "giao-trinh-dai-hoc": 21,    
-    "sgk-giao-trinh": 21,        
-    
-    "sach-ngoai-ngu": 22,                    
+    "gia-dinh-hanh-phuc": 15,
+    // Gom nhóm
+    "nha-o-vat-nuoi": 16,
 
-    "tin-hoc": 24       
+    "hoc-lam-nguoi": 17,
+
+    "danh-nhan": 18,
+
+    "tam-ly-ky-nang-song": 19,
+    "pt-ban-than": 19,
+
+    "sach-giao-khoa": 20,
+
+    "giao-trinh-dai-hoc": 21,
+    "sgk-giao-trinh": 21,
+
+    "sach-ngoai-ngu": 22,
+
+    "tin-hoc": 24
 };
+
+const BOOKS_PER_PAGE = 8;
+window._categoryBookLists = window._categoryBookLists || {};
+
+function renderPaginatedBooks(container, fullList, page = 1) {
+    const containerId = container.id || "product-list";
+    window._categoryBookLists[containerId] = fullList;
+
+    const totalItems = fullList.length;
+    const totalPages = Math.ceil(totalItems / BOOKS_PER_PAGE) || 1;
+    const currentPage = Math.max(1, Math.min(page, totalPages));
+
+    const startIndex = (currentPage - 1) * BOOKS_PER_PAGE;
+    const pageItems = fullList.slice(startIndex, startIndex + BOOKS_PER_PAGE);
+
+    // 1. Render sách của trang hiện tại
+    renderBooks(container, pageItems);
+
+    // 2. Tìm hoặc tạo container phân trang ngay dưới container sách
+    let nav = container.parentNode.querySelector(`.pagination-nav[data-for="${containerId}"]`);
+    if (!nav) {
+        nav = document.createElement("nav");
+        nav.className = "pagination-nav d-flex justify-content-center mt-4 w-100";
+        nav.setAttribute("data-for", containerId);
+        nav.setAttribute("aria-label", "Phân trang danh mục");
+        container.parentNode.insertBefore(nav, container.nextSibling);
+    }
+
+    // Nếu không có sách hoặc chỉ có 1 trang
+    if (totalItems <= BOOKS_PER_PAGE) {
+        nav.innerHTML = "";
+        return;
+    }
+
+    let paginationHTML = `<ul class="pagination pagination-md mb-2">`;
+
+    // Nút Trang trước
+    const prevDisabled = currentPage === 1 ? "disabled" : "";
+    paginationHTML += `
+        <li class="page-item ${prevDisabled}">
+            <a class="page-link" href="javascript:void(0)" onclick="goToCategoryPage('${containerId}', ${currentPage - 1})" aria-label="Trang trước">
+                &laquo; Trang trước
+            </a>
+        </li>`;
+
+    // Các nút số trang rút gọn với dấu ... chuẩn UX/UI
+    const pages = typeof getPaginationRange === "function"
+        ? getPaginationRange(currentPage, totalPages)
+        : (function (c, t) {
+            if (t <= 7) return Array.from({ length: t }, (_, i) => i + 1);
+            if (c <= 4) return [1, 2, 3, 4, 5, '...', t];
+            if (c >= t - 3) return [1, '...', t - 4, t - 3, t - 2, t - 1, t];
+            return [1, '...', c - 1, c, c + 1, '...', t];
+        })(currentPage, totalPages);
+
+    pages.forEach(p => {
+        if (p === '...') {
+            paginationHTML += `
+                <li class="page-item disabled">
+                    <span class="page-link" style="user-select:none; border:none; background:transparent;">&hellip;</span>
+                </li>`;
+        } else {
+            const activeClass = p === currentPage ? "active" : "";
+            paginationHTML += `
+                <li class="page-item ${activeClass}">
+                    <a class="page-link" href="javascript:void(0)" onclick="goToCategoryPage('${containerId}', ${p})">
+                        ${p}
+                    </a>
+                </li>`;
+        }
+    });
+
+    // Nút Trang sau
+    const nextDisabled = currentPage === totalPages ? "disabled" : "";
+    paginationHTML += `
+        <li class="page-item ${nextDisabled}">
+            <a class="page-link" href="javascript:void(0)" onclick="goToCategoryPage('${containerId}', ${currentPage + 1})" aria-label="Trang sau">
+                Trang sau &raquo;
+            </a>
+        </li>`;
+
+    paginationHTML += `</ul>`;
+    paginationHTML += `<div class="text-muted small mt-1">Trang <strong>${currentPage}</strong> / <strong>${totalPages}</strong> &bull; Tổng cộng <strong>${totalItems}</strong> cuốn sách</div>`;
+    nav.innerHTML = paginationHTML;
+}
+
+window.goToCategoryPage = function (containerId, page) {
+    const container = document.getElementById(containerId);
+    if (!container || !window._categoryBookLists[containerId]) return;
+    renderPaginatedBooks(container, window._categoryBookLists[containerId], page);
+    container.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+function initSidebarFilters(fullList, container) {
+    const filterBtn = document.querySelector(".btn-filter-green, .filter-box button");
+    if (!filterBtn || filterBtn.dataset.filterBound) return;
+    filterBtn.dataset.filterBound = "true";
+
+    filterBtn.addEventListener("click", () => {
+        let filtered = [...fullList];
+        const p1 = document.getElementById("price1"); // 50.000đ - 99.000đ
+        const p2 = document.getElementById("price2"); // 100.000đ - 150.000đ
+        const p3 = document.getElementById("price3"); // Trên 150.000đ
+        const promo = document.getElementById("promo"); // Sách khuyến mãi
+
+        if (p1 && p1.checked) {
+            filtered = filtered.filter(b => {
+                const price = b.PhanTramGiamGia > 0 ? (Number(b.GiaSale) || Number(b.GiaBan)) : Number(b.GiaBan);
+                return price >= 50000 && price <= 99000;
+            });
+        } else if (p2 && p2.checked) {
+            filtered = filtered.filter(b => {
+                const price = b.PhanTramGiamGia > 0 ? (Number(b.GiaSale) || Number(b.GiaBan)) : Number(b.GiaBan);
+                return price >= 100000 && price <= 150000;
+            });
+        } else if (p3 && p3.checked) {
+            filtered = filtered.filter(b => {
+                const price = b.PhanTramGiamGia > 0 ? (Number(b.GiaSale) || Number(b.GiaBan)) : Number(b.GiaBan);
+                return price > 150000;
+            });
+        }
+
+        if (promo && promo.checked) {
+            filtered = filtered.filter(b => b.PhanTramGiamGia > 0);
+        }
+
+        renderPaginatedBooks(container, filtered, 1);
+    });
+}
 
 async function loadBooksForPage() {
     const containers = document.querySelectorAll("[data-api-category]");
@@ -374,17 +512,22 @@ async function loadBooksForPage() {
             if (slug === "search") {
                 const k = (new URLSearchParams(window.location.search).get("q") || "").toLowerCase();
                 list = k ? allBooks.filter(b => b.TenSach.toLowerCase().includes(k)) : [];
-            } 
+            }
             // LỌC SÁCH GIẢM GIÁ DỰA TRÊN PHẦN TRĂM > 0
             else if (slug === "flash-sale") {
                 list = allBooks.filter(b => b.PhanTramGiamGia > 0).sort((a, b) => b.PhanTramGiamGia - a.PhanTramGiamGia);
-            } 
+            }
             else if (slug === "hot-sale") { list = allBooks.slice(-10).reverse(); }
             else if (slug === "recommended") { list = [...allBooks].sort(() => 0.5 - Math.random()).slice(0, 10); }
             else if (slug === "best-seller") { list = [...allBooks].sort(() => 0.5 - Math.random()).slice(0, 10); }
             else if (CATEGORY_MAP[slug]) { list = allBooks.filter(b => b.MaLoaiSach == CATEGORY_MAP[slug]); }
-            
-            renderBooks(container, list);
+
+            if (container.classList.contains("book-slider-container")) {
+                renderBooks(container, list);
+            } else {
+                renderPaginatedBooks(container, list, 1);
+                initSidebarFilters(list, container);
+            }
         });
     } catch (e) { console.error("Lỗi tải sách:", e); }
 }
@@ -411,15 +554,15 @@ async function loadSimilarBooks(currentBook) {
         // LOGIC LỌC:
         // 1. Cùng mã loại sách (MaLoaiSach)
         // 2. Không trùng với cuốn đang xem (MaSach)
-        const similarBooks = allBooks.filter(b => 
-            b.MaLoaiSach == currentBook.MaLoaiSach && 
+        const similarBooks = allBooks.filter(b =>
+            b.MaLoaiSach == currentBook.MaLoaiSach &&
             b.MaSach != currentBook.MaSach
         );
 
         // Lấy ngẫu nhiên 5 cuốn hoặc 5 cuốn đầu tiên
         const limitList = similarBooks
-                            .sort(() => 0.5 - Math.random()) // Xáo trộn ngẫu nhiên
-                            .slice(0, 5); // Lấy 5 cuốn
+            .sort(() => 0.5 - Math.random()) // Xáo trộn ngẫu nhiên
+            .slice(0, 5); // Lấy 5 cuốn
 
         // Render ra HTML
         if (limitList.length === 0) {
@@ -430,12 +573,12 @@ async function loadSimilarBooks(currentBook) {
         const root = getRootPrefix(); // Hàm có sẵn trong script.js
         let html = "";
 
-       
+
 
         limitList.forEach(b => {
             let img = (b.AnhBia && b.AnhBia !== 'null') ? b.AnhBia : "https://placehold.co/100x150";
             if (!img.startsWith("http")) img = root + img;
-              const currentPrice = (b.PhanTramGiamGia > 0) ? b.GiaSale : b.GiaBan;
+            const currentPrice = (b.PhanTramGiamGia > 0) ? b.GiaSale : b.GiaBan;
             html += `
             <div class="d-flex mb-3 align-items-center border-bottom pb-2">
                 <a href="detail-book.html?id=${b.MaSach}">
@@ -473,7 +616,7 @@ async function loadBookDetail() {
         if (!res.ok) throw new Error("Không tìm thấy sách");
 
         const book = await res.json();
-         
+
         loadSimilarBooks(book);
 
         console.log("📚 Chi tiết sách:", book);
@@ -495,12 +638,12 @@ async function loadBookDetail() {
         const breadcrumbEl = document.getElementById("breadcrumb-title");
         if (breadcrumbEl) breadcrumbEl.innerText = book.TenSach || "Sách";
 
-const priceEl = document.getElementById("price-final");
-if (priceEl) {
-    // Nếu có giảm giá thì hiện GiaSale, không thì hiện GiaBan
-    const displayPrice = (book.PhanTramGiamGia > 0) ? book.GiaSale : book.GiaBan;
-    priceEl.innerText = formatCurrency(displayPrice || 0);
-}
+        const priceEl = document.getElementById("price-final");
+        if (priceEl) {
+            // Nếu có giảm giá thì hiện GiaSale, không thì hiện GiaBan
+            const displayPrice = (book.PhanTramGiamGia > 0) ? book.GiaSale : book.GiaBan;
+            priceEl.innerText = formatCurrency(displayPrice || 0);
+        }
 
         // ========== 3. MÃ SÁCH ==========
         const skuEl = document.getElementById("book-sku");
@@ -601,13 +744,16 @@ window.addEventListener("DOMContentLoaded", () => {
     // Highlight active menu
     setTimeout(() => {
         const fn = window.location.pathname.split("/").pop();
-        document.querySelectorAll(".sidebar a").forEach(l => {
-            if (l.getAttribute("href")?.includes(fn)) {
-                l.classList.remove("text-dark");
-                l.classList.add("active", "text-danger", "fw-bold");
-                l.closest(".submenu")?.setAttribute("style", "display:block");
-            }
-        });
+        if (fn && fn !== "index.html") {
+            document.querySelectorAll(".sidebar a").forEach(l => {
+                const href = l.getAttribute("href");
+                if (href && href.includes(fn)) {
+                    l.classList.remove("text-dark");
+                    l.classList.add("active", "text-danger", "fw-bold");
+                    l.closest(".submenu")?.setAttribute("style", "display:block");
+                }
+            });
+        }
     }, 300);
 
     // Load data dựa trên trang
@@ -615,3 +761,4 @@ window.addEventListener("DOMContentLoaded", () => {
     loadBookDetail();
     loadCartPage();
 });
+

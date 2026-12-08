@@ -1,0 +1,63 @@
+services:
+  # ─────────────────────────────────────────────
+  # 1. MySQL Database
+  # ─────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: bookstore_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3307:3306"          # map 3307 ra ngoài tránh xung đột MySQL local
+    volumes:
+      - db_data:/var/lib/mysql                    # persist dữ liệu
+      - ./database/SQLQuery1.sql:/docker-entrypoint-initdb.d/01_schema.sql  # auto import schema
+    networks:
+      - bookstore_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────────────
+  # 2. Node.js Application
+  # ─────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bookstore_app
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      PORT: 5001
+      DB_HOST: db                  # tên service MySQL bên trên
+      DB_PORT: 3306
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy   # chờ MySQL sẵn sàng rồi mới start app
+    networks:
+      - bookstore_net
+
+# ─────────────────────────────────────────────
+# Volumes & Networks
+# ─────────────────────────────────────────────
+volumes:
+  db_data:
+
+networks:
+  bookstore_net:
+    driver: bridge

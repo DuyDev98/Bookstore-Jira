@@ -11,7 +11,7 @@ export const verifyToken = (req, res, next) => {
     return res.status(401).json({ status: "ERR", message: "Bạn chưa đăng nhập (Thiếu Token)" });
   }
 
-  jwt.verify(token, process.env.ACCESS_TOKEN_SECRET || "access_token", (err, decoded) => {
+  jwt.verify(token, process.env.ACCESS_TOKEN_SECRET || process.env.JWT_SECRET || "access_token", (err, decoded) => {
     if (err) return res.status(403).json({ status: "ERR", message: "Token hết hạn hoặc không hợp lệ" });
 
     // Lưu thông tin user (có MaKH) vào request

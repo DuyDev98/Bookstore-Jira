@@ -30,3 +30,5 @@ Thumbs.db
 *.bak
 *.tmp
 
+# Docker volumes data
+db_data/

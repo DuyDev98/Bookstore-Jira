@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
@@ -81,7 +81,7 @@
         font-weight: bold;
       }
     </style>
-  </head>
+</head>
   <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
       <div class="container-fluid">
@@ -158,6 +158,11 @@
                 <i class="bi bi-list-task"></i> Quản lý Danh mục
               </a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link" href="quan_li_binh_luan.html">
+                <i class="bi bi-chat-dots"></i> Quản lý Bình luận
+              </a>
+            </li>
           </ul>
         </nav>
 
@@ -179,8 +184,9 @@
                       <div class="text-white-75 small">
                         Đơn hàng (Tháng này)
                       </div>
-                      <div class="display-6 fw-bold" id="monthlyOrderCount">
-                        0
+                      <div class="d-flex align-items-baseline">
+                        <span class="display-6 fw-bold" id="monthlyOrderCount">22</span>
+                        <span class="ms-2 small text-white-50" id="totalOrderText">/ Tổng 50</span>
                       </div>
                     </div>
                     <i
@@ -217,6 +223,7 @@
                       <div class="display-6 fw-bold" id="monthlyRevenue">
                         0 đ
                       </div>
+                      <div class="small text-white-50" id="totalRevenueText">Tổng tích lũy: 0 đ</div>
                     </div>
                     <i class="bi bi-cash-coin" style="font-size: 3rem"></i>
                   </div>
@@ -224,7 +231,7 @@
                 <div
                   class="card-footer d-flex align-items-center justify-content-between small"
                 >
-                  <a class="text-white stretched-link" href="#">Xem báo cáo</a>
+                  <a class="text-white stretched-link" href="javascript:void(0)" onclick="openReportModal()">Xem báo cáo</a>
                   <div class="text-white">
                     <i class="bi bi-chevron-right"></i>
                   </div>
@@ -484,6 +491,78 @@
           </div>
         </div>
 
+        <!-- Modal Báo Cáo Doanh Thu & Đơn Hàng -->
+        <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                  <i class="bi bi-file-earmark-bar-graph me-2"></i>Báo Cáo Hoạt Động Kinh Doanh & Doanh Thu
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body p-4">
+                <div class="alert alert-info py-2 small mb-3">
+                  <i class="bi bi-info-circle-fill me-1"></i>
+                  Báo cáo tổng hợp số liệu kinh doanh: phân biệt giữa <strong>Tháng hiện tại</strong> và <strong>Toàn bộ hệ thống</strong>.
+                </div>
+                <div class="row g-3 text-center mb-4">
+                  <div class="col-md-3">
+                    <div class="p-3 border rounded bg-light">
+                      <div class="text-muted small">Tổng đơn toàn hệ thống</div>
+                      <div class="fs-4 fw-bold text-primary" id="rptTotalOrders">50</div>
+                      <div class="text-muted" style="font-size:0.75rem">Tất cả các tháng</div>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="p-3 border rounded bg-light">
+                      <div class="text-muted small">Đơn Tháng này</div>
+                      <div class="fs-4 fw-bold text-info" id="rptMonthValidOrders">22</div>
+                      <div class="text-muted" style="font-size:0.75rem">Đơn hợp lệ (loại trừ hủy)</div>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="p-3 border rounded bg-light">
+                      <div class="text-muted small">Doanh thu Tháng này</div>
+                      <div class="fs-5 fw-bold text-success" id="rptMonthRevenue">0 đ</div>
+                      <div class="text-muted" style="font-size:0.75rem">Chỉ tính đơn Đã giao</div>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="p-3 border rounded bg-light">
+                      <div class="text-muted small">Tổng doanh thu tích lũy</div>
+                      <div class="fs-5 fw-bold text-success" id="rptTotalRevenue">0 đ</div>
+                      <div class="text-muted" style="font-size:0.75rem">Tất cả đơn Đã giao</div>
+                    </div>
+                  </div>
+                </div>
+
+                <h6 class="fw-bold mb-2"><i class="bi bi-pie-chart me-1"></i>Phân bổ trạng thái Đơn hàng:</h6>
+                <div class="table-responsive mb-3">
+                  <table class="table table-sm table-bordered align-middle text-center mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Trạng thái</th>
+                        <th>Số lượng (Toàn hệ thống)</th>
+                        <th>Số lượng (Tháng này)</th>
+                        <th>Tỷ lệ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rptStatusTable">
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-success" onclick="exportOrdersToExcel()">
+                  <i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel Báo Cáo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div
           class="modal fade"
           id="orderModal"
@@ -616,7 +695,10 @@
             '<tr><td colspan="4" class="text-center text-danger">Lỗi kết nối API</td></tr>';
         }
       }
+      let cachedAllOrders = [];
+
       function updateMonthlyStats(orders) {
+        cachedAllOrders = orders;
         const now = new Date();
         const currentMonth = now.getMonth();
         const currentYear = now.getFullYear();
@@ -630,9 +712,15 @@
           );
         });
 
-        // 2. Hiển thị tổng số đơn hàng trong tháng
+        // 2. Hiển thị tổng số đơn hàng trong tháng (Loại trừ các đơn 'Đã hủy')
+        const validMonthlyOrders = monthlyOrders.filter((order) => {
+          const status = order.TrangThai ? order.TrangThai.trim().toLowerCase() : "";
+          return status !== "đã hủy";
+        });
         document.getElementById("monthlyOrderCount").innerText =
-          monthlyOrders.length;
+          validMonthlyOrders.length;
+        const totalOrderEl = document.getElementById("totalOrderText");
+        if (totalOrderEl) totalOrderEl.innerText = `/ Tổng ${orders.length}`;
 
         // 3. Tính tổng doanh thu tháng (Chỉ tính các đơn "Đã giao")
         const totalRevenue = monthlyOrders.reduce((sum, order) => {
@@ -643,14 +731,74 @@
           if (isDelivered) {
             const price = Number(order.TongTien) || 0;
             return sum + price;
-            y;
           }
           return sum;
         }, 0);
 
-        // 4. Hiển thị doanh thu đã format (sử dụng hàm formatMoney có sẵn của bạn)
+        // 4. Tính tổng doanh thu tích lũy toàn hệ thống
+        const totalAllRevenue = orders.reduce((sum, order) => {
+          const isDelivered =
+            order.TrangThai &&
+            order.TrangThai.trim().toLowerCase() === "đã giao";
+          return isDelivered ? sum + (Number(order.TongTien) || 0) : sum;
+        }, 0);
+
+        // 5. Hiển thị doanh thu đã format
         document.getElementById("monthlyRevenue").innerText =
           formatMoney(totalRevenue);
+        const totalRevEl = document.getElementById("totalRevenueText");
+        if (totalRevEl) totalRevEl.innerText = `Tổng tích lũy: ${formatMoney(totalAllRevenue)}`;
+      }
+
+      function openReportModal() {
+        if (!cachedAllOrders || cachedAllOrders.length === 0) {
+          Swal.fire("Thông báo", "Đang tải dữ liệu đơn hàng, vui lòng thử lại sau giây lát...", "info");
+          return;
+        }
+
+        const now = new Date();
+        const curM = now.getMonth();
+        const curY = now.getFullYear();
+
+        const monthOrders = cachedAllOrders.filter(o => {
+          const d = new Date(o.NgayDat);
+          return d.getMonth() === curM && d.getFullYear() === curY;
+        });
+
+        const monthValid = monthOrders.filter(o => (o.TrangThai || '').trim().toLowerCase() !== 'đã hủy');
+        const monthDelivered = monthOrders.filter(o => (o.TrangThai || '').trim().toLowerCase() === 'đã giao');
+        const monthRev = monthDelivered.reduce((s, o) => s + (Number(o.TongTien) || 0), 0);
+
+        const allDelivered = cachedAllOrders.filter(o => (o.TrangThai || '').trim().toLowerCase() === 'đã giao');
+        const allRev = allDelivered.reduce((s, o) => s + (Number(o.TongTien) || 0), 0);
+
+        document.getElementById("rptTotalOrders").innerText = cachedAllOrders.length;
+        document.getElementById("rptMonthValidOrders").innerText = monthValid.length;
+        document.getElementById("rptMonthRevenue").innerText = formatMoney(monthRev);
+        document.getElementById("rptTotalRevenue").innerText = formatMoney(allRev);
+
+        // Bảng phân bổ trạng thái
+        const statuses = ["Đã giao", "Đang giao", "Đang xử lý", "Chờ xác nhận", "Đã hủy"];
+        const tbody = document.getElementById("rptStatusTable");
+        tbody.innerHTML = "";
+
+        statuses.forEach(st => {
+          const countAll = cachedAllOrders.filter(o => (o.TrangThai || '').trim().toLowerCase() === st.toLowerCase()).length;
+          const countMonth = monthOrders.filter(o => (o.TrangThai || '').trim().toLowerCase() === st.toLowerCase()).length;
+          const pct = cachedAllOrders.length > 0 ? ((countAll / cachedAllOrders.length) * 100).toFixed(1) : 0;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${getStatusBadge(st)}</td>
+            <td class="fw-bold">${countAll}</td>
+            <td>${countMonth}</td>
+            <td><span class="badge bg-secondary">${pct}%</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const modalEl = new bootstrap.Modal(document.getElementById("reportModal"));
+        modalEl.show();
       }
       function calculateAndDrawRevenue(orders) {
         const last7Days = getLast7Days();

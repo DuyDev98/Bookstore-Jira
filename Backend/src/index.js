@@ -3,8 +3,13 @@ import path from "path";
 import { fileURLToPath } from "url"; // Import fileURLToPath from url module
 import dotenv from "dotenv";
 import cors from "cors";
+import { ensureDatabase } from "./config/ensureDb.js";
+
 // Load environment variables from .env file
 dotenv.config();
+
+// Tự động kiểm tra và khởi động MySQL ngầm nếu chưa chạy
+await ensureDatabase();
 
 // Define __filename and __dirname for ESModule
 const __filename = fileURLToPath(import.meta.url);
@@ -24,7 +29,7 @@ app.get("/", (req, res) => {
 });
 
 // Admin routes
-import adminRouter from "./router/admin.router.js";
+import adminRouter from "./router/AdminRouter.js";
 // Serve admin static files (allow direct requests to .html files)
 app.use(
   "/admin",
@@ -36,17 +41,17 @@ app.use("/admin", adminRouter);
 
 app.use(express.json());
 // Other API routes
-import orderrouter from "./router/order.router.js";
-import NXBRoute from "./router/nhaxuatban.router.js";
-import danhmucRouter from "./router/danhmuc.router.js";
-import sachRouter from "./router/sach.router.js";
-import cartRouter from "./router/cart.router.js";
-import cartDetailRouter from "./router/cartDetail.router.js";
-import khRouter from "./router/khachhang.router.js";
-import loaisachRouter from "./router/loaisach.router.js";
+import orderrouter from "./router/OrderRouter.js";
+import NXBRoute from "./router/NhaXuatBanRouter.js";
+import danhmucRouter from "./router/DanhMucRouter.js";
+import sachRouter from "./router/SachRouter.js";
+import cartRouter from "./router/CartRouter.js";
+import cartDetailRouter from "./router/CartDetailRouter.js";
+import khRouter from "./router/KhachHangRouter.js";
+import loaisachRouter from "./router/LoaiSachRouter.js";
 import userRouter from "./router/UserRouter.js";
-import tacgiaRouter from "./router/tacgia.router.js";
-import binhLuanRouter from "./router/binhluan.router.js";
+import tacgiaRouter from "./router/TacGiaRouter.js";
+import binhLuanRouter from "./router/BinhLuanRouter.js";
 // Use API routes
 app.use("/api/orders", orderrouter);
 app.use("/api/user", userRouter);
