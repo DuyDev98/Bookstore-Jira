@@ -1,6 +1,13 @@
 import net from "net";
 import { spawn } from "child_process";
 import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import mysql from "mysql2/promise";
+import bcrypt from "bcrypt";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const PORT = 3306;
 const HOST = "127.0.0.1";
@@ -63,6 +70,63 @@ export async function ensureDatabase() {
     process.env.RAILWAY_ENVIRONMENT ||
     (process.env.DB_HOST && !["localhost", "127.0.0.1"].includes(process.env.DB_HOST))
   ) {
+    try {
+      const conn = await mysql.createConnection({
+        host: process.env.DB_HOST,
+        user: process.env.DB_USER || "root",
+        password: process.env.DB_PASSWORD || "",
+        database: process.env.DB_NAME || "railway",
+        port: Number(process.env.DB_PORT) || 3306,
+        multipleStatements: true,
+      });
+
+      const [tables] = await conn.query("SHOW TABLES LIKE 'sach'");
+      if (tables.length === 0) {
+        console.log("[Database] Khởi tạo schema & dữ liệu mẫu trên Railway MySQL...");
+        const schemaPath = path.resolve(__dirname, "../../database/schema_clean.sql");
+        if (fs.existsSync(schemaPath)) {
+          let sql = fs.readFileSync(schemaPath, "utf8");
+          sql = sql
+            .replace(/DROP DATABASE IF EXISTS[^;]*;/gi, "")
+            .replace(/CREATE DATABASE[^;]*;/gi, "")
+            .replace(/USE\s+[^;]*;/gi, "");
+          await conn.query(sql);
+
+          const adminPass = await bcrypt.hash("123456", 10);
+          await conn.query(
+            "INSERT IGNORE INTO user (Username, PassWord, VaiTro) VALUES (?, ?, 'Admin'), (?, ?, 'User')",
+            ["admin", adminPass, "khachhang1", adminPass]
+          );
+          await conn.query(
+            "INSERT IGNORE INTO khachhang (Username, HoTen, DiaChi, SDienThoai, Email) VALUES ('khachhang1', 'Nguyễn Văn An', 'Số 123 Cầu Giấy, Hà Nội', '0912345678', 'an.nguyen@example.com')"
+          );
+          await conn.query(
+            "INSERT IGNORE INTO danhmuc (MaDanhMuc, TenDanhMuc, ParentID) VALUES (1, 'Văn Học', NULL), (2, 'Kinh Tế', NULL), (3, 'Công Nghệ Thông Tin', NULL), (4, 'Kỹ Năng Sống', NULL)"
+          );
+          await conn.query(
+            "INSERT IGNORE INTO tacgia (MaTG, TenTG, NamSinh, QueQuan) VALUES (1, 'Nguyễn Nhật Ánh', 1955, 'Quảng Nam'), (2, 'Dale Carnegie', 1888, 'Hoa Kỳ'), (3, 'Robert C. Martin', 1952, 'Hoa Kỳ')"
+          );
+          await conn.query(
+            "INSERT IGNORE INTO nhaxuatban (MaNXB, TenNXB, NamThanhLap, DiaChi) VALUES (1, 'NXB Trẻ', 1981, 'TP.HCM'), (2, 'NXB Tổng Hợp', 1977, 'TP.HCM')"
+          );
+          await conn.query(
+            "INSERT IGNORE INTO loaisach (MaLoaiSach, TenLoaiSach) VALUES (1, 'Sách Bìa Mềm'), (2, 'Sách Bìa Cứng')"
+          );
+          await conn.query(`
+            INSERT IGNORE INTO sach (TenSach, AnhBia, GiaBan, SoLuongTon, PhanTramGiamGia, GiaSale, IsSale, NamXuatBan, LanTaiBan, MoTa, MaTG, MaNXB, MaLoaiSach, MaDanhMuc) VALUES
+            ('Cho Tôi Xin Một Vé Đi Tuổi Thơ', 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500&q=80', 90000, 45, 20, 72000, 1, 2022, 5, 'Tác phẩm nổi tiếng của Nguyễn Nhật Ánh', 1, 1, 1, 1),
+            ('Mắt Biếc', 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500&q=80', 110000, 30, 15, 93500, 1, 2021, 8, 'Câu chuyện tình cảm động của Ngạn và Hà Lan', 1, 1, 1, 1),
+            ('Đắc Nhân Tâm', 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=500&q=80', 88000, 100, 25, 66000, 1, 2023, 20, 'Nghệ thuật thu phục lòng người kinh điển', 2, 2, 1, 4),
+            ('Clean Code', 'https://images.unsplash.com/photo-1532012164546-f432f2e3dd48?w=500&q=80', 320000, 20, 10, 288000, 1, 2020, 3, 'Cẩm nang viết mã nguồn sạch cho lập trình viên', 3, 2, 2, 3),
+            ('Nhà Giả Kim', 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=500&q=80', 79000, 8, 0, NULL, 0, 2023, 15, 'Hành trình theo đuổi ước mơ của chàng chăn cừu Santiago', 2, 1, 1, 1)
+          `);
+          console.log("[Database] ✅ Đã khởi tạo schema và dữ liệu mẫu thành công!");
+        }
+      }
+      await conn.end();
+    } catch (err) {
+      console.error("[Database] ⚠️ Lỗi khi khởi tạo schema trên Railway:", err.message);
+    }
     return true;
   }
 
