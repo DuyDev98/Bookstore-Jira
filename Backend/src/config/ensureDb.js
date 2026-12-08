@@ -5,6 +5,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import mysql from "mysql2/promise";
 import bcrypt from "bcrypt";
+import { seedRealisticData } from "./seedRealisticData.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -123,6 +124,7 @@ export async function ensureDatabase() {
           console.log("[Database] ✅ Đã khởi tạo schema và dữ liệu mẫu thành công!");
         }
       }
+      await seedRealisticData(conn);
       await conn.end();
     } catch (err) {
       console.error("[Database] ⚠️ Lỗi khi khởi tạo schema trên Railway:", err.message);
