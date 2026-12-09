@@ -7,8 +7,22 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build-and-check:
+  build-and-test:
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: bookstore_ci_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=12
 
     defaults:
       run:
@@ -32,30 +46,15 @@ jobs:
         run: |
           find src -name "*.js" -not -path "*/public/*" -exec node --check {} +
 
-      - name: Verify case-sensitive imports (Linux check)
-        run: |
-          node -e '
-            import("fs").then(async fs => {
-              const path = await import("path");
-              const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e =>
-                (e.name === "public" || e.name === "node_modules") ? [] :
-                e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".js") ? [path.join(d, e.name)] : []
-              );
-              let err = 0;
-              for (const f of walk("src")) {
-                const txt = fs.readFileSync(f, "utf8");
-                for (const m of txt.matchAll(/(?:import|from)\s+["\x27](\.[^"\x27]+)["\x27]/g)) {
-                  const target = path.resolve(path.dirname(f), m[1]);
-                  if (!fs.existsSync(target) || !fs.readdirSync(path.dirname(target)).includes(path.basename(target))) {
-                    console.error("Import error:", f, "->", m[1]);
-                    err++;
-                  }
-                }
-              }
-              if (err > 0) process.exit(1);
-              console.log("All imports OK!");
-            });
-          '
+      - name: Run Unit & MySQL Integration Test Suite
+        env:
+          CI: "true"
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ""
+          TEST_DB_NAME: bookstore_ci_test
+        run: npm test
 
       - name: Test Docker build
         run: docker build -t bookstore-backend .

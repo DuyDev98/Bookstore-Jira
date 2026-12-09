@@ -72,7 +72,7 @@ export const SQL_STATS_REVENUE_7DAYS = `
     WHERE NgayDat >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) 
     AND TrangThai = 'Đã giao'
     GROUP BY DATE_FORMAT(NgayDat, '%d/%m')
-    ORDER BY NgayDat ASC
+    ORDER BY MIN(NgayDat) ASC
 `;
 
 export const SQL_STATS_TOP_SELLING = `

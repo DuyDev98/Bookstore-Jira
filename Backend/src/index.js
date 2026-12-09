@@ -8,8 +8,10 @@ import { ensureDatabase } from "./config/ensureDb.js";
 // Load environment variables from .env file
 dotenv.config();
 
-// Tự động kiểm tra và khởi động MySQL ngầm nếu chưa chạy
-await ensureDatabase();
+// Tự động kiểm tra và khởi động MySQL ngầm nếu chưa chạy (bỏ qua trong môi trường test)
+if (process.env.NODE_ENV !== "test") {
+  await ensureDatabase();
+}
 
 // Define __filename and __dirname for ESModule
 const __filename = fileURLToPath(import.meta.url);
@@ -69,8 +71,12 @@ app.use("/api/binhluan", binhLuanRouter);
 //   res.sendFile(path.join(__dirname, "public", "index.html"));
 // });
 
-// Start the server
+// Start the server (khi không chạy trong bộ test tự động)
 const PORT = process.env.PORT || 5001;
-app.listen(PORT, () => {
-  console.log(`🚀 Server running at http://localhost:${PORT}`);
-});
+if (process.env.NODE_ENV !== "test") {
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running at http://localhost:${PORT}`);
+  });
+}
+
+export default app;

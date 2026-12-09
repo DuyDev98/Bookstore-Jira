@@ -37,8 +37,8 @@ export const CartDetailService = {
         s.AnhBia, 
         s.PhanTramGiamGia,  -- <-- CỘT QUAN TRỌNG VỪA THÊM
         (s.GiaBan * (1 - COALESCE(s.PhanTramGiamGia, 0) / 100.0) * ct.SoLuong) AS ThanhTien
-      FROM ChiTietGioHang ct
-      JOIN Sach s ON ct.MaSach = s.MaSach
+      FROM chitietgiohang ct
+      JOIN sach s ON ct.MaSach = s.MaSach
       WHERE ct.MaGioHang = ?
     `;
 

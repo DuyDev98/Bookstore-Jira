@@ -101,7 +101,7 @@ export const getRelatedBooks = async (maLoaiSach, currentId) => {
   
   // 2. Sửa câu Query: dùng đúng tên cột MaLoaiSach
   const query = `
-    SELECT * FROM Sach 
+    SELECT * FROM sach 
     WHERE MaLoaiSach = ? AND MaSach != ? 
     LIMIT 4
   `;
