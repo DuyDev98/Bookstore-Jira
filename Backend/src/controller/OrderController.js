@@ -18,6 +18,11 @@ export const getOrderDetails = async (req, res) => {
   try {
     const { id } = req.params;
     const order = await orderService.getOrderDetails(id);
+
+    if (req.user && !req.user.isAdmin && Number(order.info.MaKH) !== Number(req.user.MaKH)) {
+      return res.status(403).json({ status: "ERR", message: "Bạn không có quyền xem đơn hàng của người khác" });
+    }
+
     res.status(200).json(order);
   } catch (error) {
     // Nếu lỗi là "Đơn hàng không tồn tại" (từ Service), trả về 404
@@ -44,6 +49,11 @@ export const updateOrderStatus = async (req, res) => {
 export const cancelOrder = async (req, res) => {
   try {
     const { id } = req.params;
+    const order = await orderService.getOrderDetails(id);
+
+    if (req.user && !req.user.isAdmin && Number(order.info.MaKH) !== Number(req.user.MaKH)) {
+      return res.status(403).json({ status: "ERR", message: "Bạn không có quyền hủy đơn hàng của người khác" });
+    }
 
     await orderService.cancelOrder(id);
 

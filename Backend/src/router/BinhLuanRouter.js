@@ -1,17 +1,18 @@
 import express from "express";
 import * as controller from "../controller/BinhLuanController.js";
-// import { verifyToken, requireAdmin } from "../middleware/authMiddleware.js"; // Nếu bạn có bảo mật
+import { verifyToken, requireAdmin, requireOwnerOrAdmin } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-// Public
-router.post("/add", controller.add);
-router.get("/:MaSach", controller.getByBook);
+// --- [ADMIN ROUTES] --- (Đặt lên trên /:MaSach để tránh xung đột)
+router.get("/admin/all", verifyToken, requireAdmin, controller.adminGetAll);
+router.put("/admin/status/:id", verifyToken, requireAdmin, controller.adminUpdateStatus);
+router.delete("/admin/delete/:id", verifyToken, requireAdmin, controller.adminDelete);
 
-// --- [ADMIN ROUTES] ---
-// Thêm verifyToken, requireAdmin vào giữa nếu muốn bảo mật
-router.get("/admin/all", controller.adminGetAll); 
-router.put("/admin/status/:id", controller.adminUpdateStatus);
-router.delete("/admin/delete/:id", controller.adminDelete);
+// Authenticated Customer
+router.post("/add", verifyToken, requireOwnerOrAdmin, controller.add);
+
+// Public (chỉ xem bình luận đã duyệt)
+router.get("/:MaSach", controller.getByBook);
 
 export default router;

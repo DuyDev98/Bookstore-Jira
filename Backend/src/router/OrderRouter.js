@@ -5,29 +5,26 @@ import {
   updateOrderStatus,
   cancelOrder,
   createOrder,
-  getTopSelling, // <-- Đừng quên import hàm này
+  getTopSelling,
   removeOrderItem,
   getOrdersByCustomer,
 } from "../controller/OrderController.js";
+import { verifyToken, requireAdmin, requireOwnerOrAdmin } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-router.get("/", getAllOrders);
-
-// --- QUAN TRỌNG: Phải đặt các route cụ thể LÊN TRÊN dòng /:id ---
+// Public: Sản phẩm bán chạy cho trang chủ
 router.get("/best-sellers", getTopSelling);
-router.get("/customer/:maKH", getOrdersByCustomer);
-// --------------------------------------------------------
 
-// Dòng này phải nằm dưới cùng các route GET cụ thể
-router.get("/:id", getOrderDetails);
+// Authenticated Customer / Owner or Admin
+router.get("/customer/:maKH", verifyToken, requireOwnerOrAdmin, getOrdersByCustomer);
+router.post("/create", verifyToken, requireOwnerOrAdmin, createOrder);
+router.get("/:id", verifyToken, getOrderDetails);
+router.put("/:id/cancel", verifyToken, cancelOrder);
 
-router.put("/:id/status", updateOrderStatus);
-
-router.put("/:id/cancel", cancelOrder);
-
-router.delete("/:id/items/:bookId", removeOrderItem);
-
-router.post("/create", createOrder);
+// Admin only
+router.get("/", verifyToken, requireAdmin, getAllOrders);
+router.put("/:id/status", verifyToken, requireAdmin, updateOrderStatus);
+router.delete("/:id/items/:bookId", verifyToken, requireAdmin, removeOrderItem);
 
 export default router;

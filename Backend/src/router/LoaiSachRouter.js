@@ -1,21 +1,16 @@
 import express from "express";
-import * as loaisachController from "../controller/LoaiSachController.js";  // Import controller của loại sách
+import * as loaisachController from "../controller/LoaiSachController.js";
+import { verifyToken, requireAdmin } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-// Lấy tất cả loại sách
+// Public
 router.get("/", loaisachController.getAllCategories);
-
-// Lấy loại sách theo ID
 router.get("/:id", loaisachController.getCategoryById);
 
-// Thêm loại sách mới
-router.post("/", loaisachController.addCategory);
-
-// Cập nhật loại sách theo ID
-router.put("/:id", loaisachController.updateCategory);
-
-// Xóa loại sách theo ID
-router.delete("/:id", loaisachController.deleteCategory);
+// Admin only
+router.post("/", verifyToken, requireAdmin, loaisachController.addCategory);
+router.put("/:id", verifyToken, requireAdmin, loaisachController.updateCategory);
+router.delete("/:id", verifyToken, requireAdmin, loaisachController.deleteCategory);
 
 export default router;

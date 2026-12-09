@@ -16,11 +16,11 @@
         return;
     }
 
-    // 2. Kiểm tra quyền Admin
+    // 2. Kiểm tra quyền Admin (không phân biệt chữ hoa/thường)
     if (userStr) {
         try {
             const user = JSON.parse(userStr);
-            if (user.role !== "Admin" && !window.location.href.includes("index.html")) {
+            if ((user.role || "").toLowerCase() !== "admin" && !window.location.href.includes("index.html")) {
                 alert("Bạn không có quyền truy cập trang quản trị!");
                 window.location.href = "../../index.html";
                 return;
@@ -30,6 +30,28 @@
             window.location.href = "../../components/login.html";
         }
     }
+
+    // 3. Tự động đính kèm Authorization Token cho toàn bộ fetch API trên trang Admin
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async function (input, init = {}) {
+        const url = typeof input === "string" ? input : (input && input.url) || "";
+        if (url.includes("/api/")) {
+            const currentToken = localStorage.getItem("token");
+            const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined) || {});
+            if (currentToken && !headers.has("Authorization")) {
+                headers.set("Authorization", currentToken);
+            }
+            init = { ...init, headers };
+        }
+        const response = await originalFetch(input, init);
+        if (url.includes("/api/") && response.status === 401) {
+            localStorage.clear();
+            if (!window.location.href.includes("login.html")) {
+                window.location.href = "../../components/login.html";
+            }
+        }
+        return response;
+    };
 })();
 
 function adminLogout() {

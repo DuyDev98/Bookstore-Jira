@@ -1,22 +1,17 @@
 // router/tacgia.router.js
 import express from 'express';
 import * as tacgiaController from '../controller/TacGiaController.js';
+import { verifyToken, requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// Lấy tất cả tác giả
+// Public
 router.get('/', tacgiaController.getAllAuthors);
-
-// Lấy tác giả theo ID
 router.get('/:id', tacgiaController.getAuthorById);
 
-// Thêm tác giả mới
-router.post('/', tacgiaController.addAuthor);
-
-// Cập nhật tác giả theo ID
-router.put('/:id', tacgiaController.updateAuthor);
-
-// Xóa tác giả theo ID
-router.delete('/:id', tacgiaController.deleteAuthor);
+// Admin only
+router.post('/', verifyToken, requireAdmin, tacgiaController.addAuthor);
+router.put('/:id', verifyToken, requireAdmin, tacgiaController.updateAuthor);
+router.delete('/:id', verifyToken, requireAdmin, tacgiaController.deleteAuthor);
 
 export default router;

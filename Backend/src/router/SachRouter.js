@@ -1,6 +1,7 @@
 import express from "express";
 import multer from "multer";
 import * as sachController from "../controller/SachController.js"; // Chú ý: controller không có s
+import { verifyToken, requireAdmin } from "../middleware/authMiddleware.js";
 
 // 1. Import Cloudinary
 import { v2 as cloudinary } from "cloudinary";
@@ -29,17 +30,19 @@ const storage = new CloudinaryStorage({
 const upload = multer({ storage: storage });
 
 // --- ĐỊNH NGHĨA ROUTE ---
-
+// Public routes
 router.get("/", sachController.getAll);
-router.get("/:id", sachController.getById);
-
-// QUAN TRỌNG: Thêm upload.single('AnhBia') vào đây
-router.post("/", upload.single("AnhBia"), sachController.create);
-router.put("/:id", upload.single("AnhBia"), sachController.update);
 router.get("/related/:id", sachController.getRelated);
-router.delete("/:id", sachController.remove);
-router.put("/:id/nhap-hang", sachController.nhapHang);
-router.get("/thong-ke/sap-het-hang", sachController.getLowStockStats);
-router.get("/thong-ke/bieu-do", sachController.getDashboardCharts);
+
+// Admin only routes (đặt route tĩnh /thong-ke/* trước /:id)
+router.get("/thong-ke/sap-het-hang", verifyToken, requireAdmin, sachController.getLowStockStats);
+router.get("/thong-ke/bieu-do", verifyToken, requireAdmin, sachController.getDashboardCharts);
+router.post("/", verifyToken, requireAdmin, upload.single("AnhBia"), sachController.create);
+router.put("/:id", verifyToken, requireAdmin, upload.single("AnhBia"), sachController.update);
+router.delete("/:id", verifyToken, requireAdmin, sachController.remove);
+router.put("/:id/nhap-hang", verifyToken, requireAdmin, sachController.nhapHang);
+
+// Public chi tiết sách (đặt dưới các route tĩnh)
+router.get("/:id", sachController.getById);
 
 export default router;

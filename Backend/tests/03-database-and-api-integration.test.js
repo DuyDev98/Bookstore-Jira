@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mysql from "mysql2/promise";
+import bcrypt from "bcrypt";
 
 // Thiết lập môi trường test và database độc lập trước khi nạp ứng dụng
 const TEST_DB_NAME = process.env.TEST_DB_NAME || "bookstore_ci_test";
@@ -22,7 +23,9 @@ let closePoolFn = null;
 
 // Dữ liệu chia sẻ qua các bước luồng nghiệp vụ
 const state = {
+  adminToken: "",
   customerToken: "",
+  otherCustomerToken: "",
   maKH: 0,
   maSach: 0,
   firstOrderId: 0,
@@ -53,8 +56,10 @@ before(async () => {
       .replace(/USE\s+[^;]*;/gi, "");
     await rootConn.query(schemaSql);
 
-    // Chèn danh mục, tác giả, NXB, loại sách cơ bản cho khóa ngoại
+    // Chèn danh mục, tác giả, NXB, loại sách cơ bản và tài khoản Admin mẫu cho RBAC test
+    const adminHash = await bcrypt.hash("AdminPass123", 10);
     await rootConn.query(`
+      INSERT INTO user (Username, PassWord, VaiTro) VALUES ('ci_admin', '${adminHash}', 'Admin');
       INSERT INTO danhmuc (MaDanhMuc, TenDanhMuc, ParentID) VALUES (1, 'Công Nghệ Thông Tin', NULL);
       INSERT INTO tacgia (MaTG, TenTG, NamSinh, QueQuan) VALUES (1, 'Robert C. Martin', 1952, 'Hoa Kỳ');
       INSERT INTO nhaxuatban (MaNXB, TenNXB, NamThanhLap, DiaChi) VALUES (1, 'NXB Trẻ', 1981, 'TP.HCM');
@@ -140,6 +145,30 @@ test("Integration 1: Đăng ký tài khoản mới, chặn trùng lặp và đă
 
   state.customerToken = loginBody.access_token;
   state.maKH = loginBody.data.MaKH;
+
+  // 5. Tạo thêm khách hàng thứ 2 để test kiểm tra quyền sở hữu (Ownership)
+  await fetch(`${baseUrl}/api/user/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Username: "ci_other_buyer", PassWord: "Password123" }),
+  });
+  const otherLogin = await (await fetch(`${baseUrl}/api/user/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Username: "ci_other_buyer", PassWord: "Password123" }),
+  })).json();
+  state.otherCustomerToken = otherLogin.access_token;
+
+  // 6. Đăng nhập Admin nhận adminToken
+  const adminLoginRes = await fetch(`${baseUrl}/api/user/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Username: "ci_admin", PassWord: "AdminPass123" }),
+  });
+  const adminLoginBody = await adminLoginRes.json();
+  assert.equal(adminLoginBody.status, "OK");
+  assert.equal(adminLoginBody.data.VaiTro, "Admin");
+  state.adminToken = adminLoginBody.access_token;
 });
 
 test("Integration 2: Thêm sách, tính giá khuyến mãi tự động và nhập thêm tồn kho", async (t) => {
@@ -151,10 +180,24 @@ test("Integration 2: Thêm sách, tính giá khuyến mãi tự động và nh�
   );
   state.maSach = insertRes.insertId;
 
-  // Nhập thêm 5 cuốn qua API PUT /api/sach/:id/nhap-hang
+  // RBAC: Khách hàng thường gọi API nhập kho của Admin phải bị chặn 403 Forbidden
+  const forbiddenImport = await fetch(`${baseUrl}/api/sach/${state.maSach}/nhap-hang`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.customerToken}`,
+    },
+    body: JSON.stringify({ soLuong: 5 }),
+  });
+  assert.equal(forbiddenImport.status, 403, "Khách hàng thường không được phép nhập kho sách");
+
+  // Admin hợp lệ nhập thêm 5 cuốn qua API PUT /api/sach/:id/nhap-hang
   const importRes = await fetch(`${baseUrl}/api/sach/${state.maSach}/nhap-hang`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.adminToken}`,
+    },
     body: JSON.stringify({ soLuong: 5 }),
   });
   assert.equal(importRes.status, 200);
@@ -216,7 +259,10 @@ test("Integration 4: Đặt hàng chặn vượt tồn kho (Rollback ACID) và t
 
   const overOrderRes = await fetch(`${baseUrl}/api/orders/create`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.customerToken}`,
+    },
     body: JSON.stringify({
       MaKH: state.maKH,
       TenNguoiNhan: "Người Mua Test",
@@ -242,7 +288,10 @@ test("Integration 4: Đặt hàng chặn vượt tồn kho (Rollback ACID) và t
 
   const okOrderRes = await fetch(`${baseUrl}/api/orders/create`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.customerToken}`,
+    },
     body: JSON.stringify({
       MaKH: state.maKH,
       TenNguoiNhan: "Người Mua Test",
@@ -273,24 +322,45 @@ test("Integration 4: Đặt hàng chặn vượt tồn kho (Rollback ACID) và t
 test("Integration 5: Hủy đơn tự động hoàn kho và chặn hủy đơn đã giao thành công", async (t) => {
   if (!dbAvailable) return t.skip("MySQL local chưa bật");
 
-  // 1. Hủy đơn vừa đặt (3 cuốn) -> Tồn kho phải hoàn lại từ 12 -> 15
+  // RBAC Ownership: Khách hàng khác (ci_other_buyer) cố hủy đơn của ci_buyer phải bị chặn 403
+  const otherCancelRes = await fetch(`${baseUrl}/api/orders/${state.firstOrderId}/cancel`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${state.otherCustomerToken}` },
+  });
+  assert.equal(otherCancelRes.status, 403, "Không được phép hủy đơn hàng của người dùng khác");
+
+  // 1. Chủ đơn hàng hủy đơn vừa đặt (3 cuốn) -> Tồn kho phải hoàn lại từ 12 -> 15
   const cancelRes = await fetch(`${baseUrl}/api/orders/${state.firstOrderId}/cancel`, {
     method: "PUT",
+    headers: { Authorization: `Bearer ${state.customerToken}` },
   });
   assert.equal(cancelRes.status, 200);
 
   const [[stockAfterCancel]] = await rootConn.query("SELECT SoLuongTon FROM sach WHERE MaSach = ?", [state.maSach]);
   assert.equal(Number(stockAfterCancel.SoLuongTon), 15, "Hủy đơn phải hoàn trả đủ 3 cuốn về kho");
 
-  // 2. Cố tình đổi trạng thái đơn đã hủy -> phải bị chặn
+  // 2. Khách hàng thường tự đổi trạng thái đơn -> bị chặn 403; Admin đổi đơn đã hủy -> bị chặn 400
+  const customerUpdateStatus = await fetch(`${baseUrl}/api/orders/${state.firstOrderId}/status`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.customerToken}`,
+    },
+    body: JSON.stringify({ status: "Đã giao" }),
+  });
+  assert.equal(customerUpdateStatus.status, 403, "Khách hàng thường không được tự duyệt trạng thái đơn");
+
   const updateCancelledRes = await fetch(`${baseUrl}/api/orders/${state.firstOrderId}/status`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.adminToken}`,
+    },
     body: JSON.stringify({ status: "Đã giao" }),
   });
   assert.notEqual(updateCancelledRes.status, 200);
 
-  // 3. Tạo đơn mới (2 cuốn -> kho còn 13), chuyển sang 'Đã giao' rồi thử hủy -> phải bị chặn!
+  // 3. Tạo đơn mới (2 cuốn -> kho còn 13), Admin chuyển sang 'Đã giao' rồi thử hủy -> phải bị chặn!
   await fetch(`${baseUrl}/api/cart/add`, {
     method: "POST",
     headers: {
@@ -301,7 +371,10 @@ test("Integration 5: Hủy đơn tự động hoàn kho và chặn hủy đơn �
   });
   const order2Res = await fetch(`${baseUrl}/api/orders/create`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.customerToken}`,
+    },
     body: JSON.stringify({
       MaKH: state.maKH,
       TenNguoiNhan: "Người Mua Test",
@@ -314,7 +387,10 @@ test("Integration 5: Hủy đơn tự động hoàn kho và chặn hủy đơn �
 
   const deliverRes = await fetch(`${baseUrl}/api/orders/${state.deliveredOrderId}/status`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.adminToken}`,
+    },
     body: JSON.stringify({ status: "Đã giao" }),
   });
   assert.equal(deliverRes.status, 200);
@@ -322,14 +398,22 @@ test("Integration 5: Hủy đơn tự động hoàn kho và chặn hủy đơn �
   // Thử hủy đơn 'Đã giao' -> phải bị từ chối, tồn kho giữ nguyên 13
   const cancelDeliveredRes = await fetch(`${baseUrl}/api/orders/${state.deliveredOrderId}/cancel`, {
     method: "PUT",
+    headers: { Authorization: `Bearer ${state.customerToken}` },
   });
   assert.notEqual(cancelDeliveredRes.status, 200);
 
   const [[finalStock]] = await rootConn.query("SELECT SoLuongTon FROM sach WHERE MaSach = ?", [state.maSach]);
   assert.equal(Number(finalStock.SoLuongTon), 13);
 
-  // Kiểm tra thống kê doanh thu 7 ngày: chỉ tính đơn 'Đã giao' (160.000 x 2 = 320.000đ), không tính đơn đã hủy
-  const chartRes = await fetch(`${baseUrl}/api/sach/thong-ke/bieu-do`);
+  // RBAC: Khách hàng thường xem biểu đồ doanh thu Admin -> bị chặn 403; Admin xem -> 200
+  const forbiddenChart = await fetch(`${baseUrl}/api/sach/thong-ke/bieu-do`, {
+    headers: { Authorization: `Bearer ${state.customerToken}` },
+  });
+  assert.equal(forbiddenChart.status, 403);
+
+  const chartRes = await fetch(`${baseUrl}/api/sach/thong-ke/bieu-do`, {
+    headers: { Authorization: `Bearer ${state.adminToken}` },
+  });
   assert.equal(chartRes.status, 200);
   const chartBody = await chartRes.json();
   const totalRevenue = (chartBody.revenue || []).reduce((sum, r) => sum + Number(r.DoanhThu || 0), 0);
@@ -339,10 +423,13 @@ test("Integration 5: Hủy đơn tự động hoàn kho và chặn hủy đơn �
 test("Integration 6: Bình luận mới ở trạng thái chờ duyệt (pending) và chỉ hiển thị sau khi Admin duyệt", async (t) => {
   if (!dbAvailable) return t.skip("MySQL local chưa bật");
 
-  // 1. Khách hàng gửi bình luận mới
+  // 1. Khách hàng gửi bình luận mới (yêu cầu JWT Token)
   const addCommentRes = await fetch(`${baseUrl}/api/binhluan/add`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.customerToken}`,
+    },
     body: JSON.stringify({
       MaKH: state.maKH,
       MaSach: state.maSach,
@@ -356,7 +443,7 @@ test("Integration 6: Bình luận mới ở trạng thái chờ duyệt (pending
   const listBefore = Array.isArray(publicBefore) ? publicBefore : publicBefore.data || [];
   assert.equal(listBefore.length, 0);
 
-  // 3. Lấy ID bình luận từ trang Admin và phê duyệt sang 'approved'
+  // 3. Lấy ID bình luận; RBAC: Khách hàng thường tự duyệt bình luận bị chặn 403, Admin duyệt thành công 200
   const [[pendingRow]] = await rootConn.query(
     "SELECT MaBL, TrangThai FROM binhluan WHERE MaSach = ? ORDER BY MaBL DESC LIMIT 1",
     [state.maSach]
@@ -364,9 +451,22 @@ test("Integration 6: Bình luận mới ở trạng thái chờ duyệt (pending
   assert.equal(pendingRow.TrangThai, "pending");
   state.commentId = pendingRow.MaBL;
 
+  const customerApproveRes = await fetch(`${baseUrl}/api/binhluan/admin/status/${state.commentId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.customerToken}`,
+    },
+    body: JSON.stringify({ status: "approved" }),
+  });
+  assert.equal(customerApproveRes.status, 403, "Khách hàng thường không được tự duyệt bình luận");
+
   const approveRes = await fetch(`${baseUrl}/api/binhluan/admin/status/${state.commentId}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.adminToken}`,
+    },
     body: JSON.stringify({ status: "approved" }),
   });
   assert.equal(approveRes.status, 200);
