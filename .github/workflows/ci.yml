@@ -1,4 +1,4 @@
-name: CI - Bookstore Backend
+name: CI/CD - Bookstore Backend
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
 
 jobs:
   build-and-test:
+    name: CI - Build, Lint & Integration Tests
     runs-on: ubuntu-latest
 
     services:
@@ -58,3 +59,35 @@ jobs:
 
       - name: Test Docker build
         run: docker build -t bookstore-backend .
+
+  deploy-production:
+    name: CD - Deploy to Railway & Smoke Test
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
+
+      - name: Deploy Backend to Railway Production
+        working-directory: Backend
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          if [ -n "$RAILWAY_TOKEN" ]; then
+            railway up --project f7bdfc4b-9deb-4ca7-91ed-e8345f3400ba --environment production --service Bookstore-Jira --detach
+          else
+            echo "RAILWAY_TOKEN secret is not set — relying on Railway GitHub App auto-deploy."
+          fi
+
+      - name: Post-Deploy Smoke Test (Production Healthcheck)
+        run: |
+          echo "Waiting for production service to settle..."
+          sleep 20
+          curl -fsS --retry 5 --retry-delay 5 https://bookstore-jira-production.up.railway.app/ > /dev/null
+          curl -fsS --retry 5 --retry-delay 5 https://bookstore-jira-production.up.railway.app/api/sach | grep -q "TenSach"
+          echo "Production Web and API /api/sach are healthy!"
