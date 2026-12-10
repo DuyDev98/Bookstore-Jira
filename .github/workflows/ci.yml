@@ -1,4 +1,4 @@
-name: CI/CD - Bookstore Backend
+name: CI/CD - Bookstore Backend (Docker + GHCR + Railway)
 
 on:
   push:
@@ -6,9 +6,15 @@ on:
   pull_request:
     branches: [ "main" ]
 
+env:
+  REGISTRY: ghcr.io
+
 jobs:
+  # =========================================================================
+  # STAGE 1: CI — Kiểm tra cú pháp, Unit Test & MySQL Integration Test
+  # =========================================================================
   build-and-test:
-    name: CI - Build, Lint & Integration Tests
+    name: 1. CI - Lint & Integration Tests
     runs-on: ubuntu-latest
 
     services:
@@ -57,12 +63,126 @@ jobs:
           TEST_DB_NAME: bookstore_ci_test
         run: npm test
 
-      - name: Test Docker build
-        run: docker build -t bookstore-backend .
-
-  deploy-production:
-    name: CD - Deploy to Railway & Smoke Test
+  # =========================================================================
+  # STAGE 2: DOCKER — Build Image, Chạy thử Container thật & Push lên GHCR
+  # =========================================================================
+  docker-build-and-push:
+    name: 2. Docker - Build, Container Smoke Test & Push GHCR
     needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: bookstore_docker_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=12
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract Docker metadata (tags & OCI labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix=sha-
+
+      - name: Build Docker image with layer cache
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Backend
+          file: ./Backend/Dockerfile
+          load: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Container Smoke Test (Run built image & test API + MySQL)
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          IMAGE_TAG=$(echo "$TAGS" | head -n 1)
+          echo "Starting container from built image: $IMAGE_TAG"
+
+          docker run -d --name bookstore_smoke \
+            --add-host=host.docker.internal:host-gateway \
+            -p 5001:5001 \
+            -e PORT=5001 \
+            -e DB_HOST=host.docker.internal \
+            -e DB_PORT=3306 \
+            -e DB_USER=root \
+            -e DB_PASSWORD="" \
+            -e DB_NAME=bookstore_docker_test \
+            -e JWT_SECRET=ci_smoke_secret \
+            -e ACCESS_TOKEN_SECRET=ci_smoke_secret \
+            "$IMAGE_TAG"
+
+          echo "Waiting for container to initialize DB schema, seed data, and listen on :5001..."
+          READY=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5001/ > /dev/null 2>&1; then
+              READY=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "❌ Container failed to become ready within 60s. Container logs:"
+            docker logs bookstore_smoke
+            exit 1
+          fi
+
+          curl -fsS http://127.0.0.1:5001/api/sach | grep -q "TenSach"
+          echo "✅ Container Smoke Test passed: Web UI and /api/sach responded with seeded data!"
+          docker rm -f bookstore_smoke
+
+      - name: Log in to GitHub Container Registry (ghcr.io)
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push verified Docker image tags to GHCR
+        if: github.event_name != 'pull_request'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          while IFS= read -r tag; do
+            if [ -n "$tag" ]; then
+              echo "Pushing $tag ..."
+              docker push "$tag"
+            fi
+          done <<< "$TAGS"
+
+  # =========================================================================
+  # STAGE 3: CD — Triển khai lên Railway Production & Kiểm thử sau Deploy
+  # =========================================================================
+  deploy-production:
+    name: 3. CD - Deploy to Railway & Production Smoke Test
+    needs: docker-build-and-push
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
 

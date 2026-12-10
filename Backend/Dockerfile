@@ -27,5 +27,9 @@ COPY . .
 # Expose port ứng dụng
 EXPOSE 5001
 
+# Tự động kiểm tra sức khỏe container (hỗ trợ cả Docker Desktop & Production)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 5001) + '/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+
 # Chạy ứng dụng
 CMD ["node", "./src/index.js"]

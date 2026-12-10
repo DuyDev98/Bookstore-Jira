@@ -7,10 +7,9 @@ services:
     container_name: bookstore_db
     restart: unless-stopped
     environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
     ports:
       - "3307:3306"          # map 3307 ra ngoài tránh xung đột MySQL local
     volumes:
@@ -19,7 +18,7 @@ services:
     networks:
       - bookstore_net
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root $${MYSQL_ROOT_PASSWORD:+-p$$MYSQL_ROOT_PASSWORD}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -35,14 +34,17 @@ services:
     restart: unless-stopped
     ports:
       - "5001:5001"
+    env_file:
+      - .env
     environment:
       PORT: 5001
-      DB_HOST: db                  # tên service MySQL bên trên
+      DB_HOST: db                  # ghi đè DB_HOST từ .env sang tên service MySQL trong Docker
       DB_PORT: 3306
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
       JWT_SECRET: ${JWT_SECRET}
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
