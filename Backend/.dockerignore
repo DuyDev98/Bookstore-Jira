@@ -6,5 +6,6 @@ npm-debug.log*
 .git
 .gitignore
 tests
+postman
 coverage
 docker-compose.yml
