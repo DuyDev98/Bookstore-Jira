@@ -6,6 +6,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "test:postman": "npx --yes newman@6.2.1 run postman/Bookstore_API.postman_collection.json -e postman/Bookstore_Local_Docker.postman_environment.json",
     "start": "node ./src/index.js",
     "dev": "nodemon ./src/index.js"
   },

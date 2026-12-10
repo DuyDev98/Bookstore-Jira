@@ -104,7 +104,13 @@ Trong thư mục `Backend/postman/` đã đóng gói sẵn:
 - `Bookstore_Local_Docker.postman_environment.json` (`http://localhost:5001`)
 - `Bookstore_Production_Railway.postman_environment.json` (`https://bookstore-jira-production.up.railway.app`)
 
-**Cách chạy:** Mở Postman $\rightarrow$ **Import** cả 3 file $\rightarrow$ Chọn Environment mong muốn ở góc phải trên $\rightarrow$ Bấm **Run Collection** để Postman tự động đăng nhập lấy JWT, gắn Bearer Token kiểm thử phân quyền và dọn dẹp đơn hàng thử nghiệm.
+**Cách chạy:**
+- **Qua giao diện Postman:** Mở Postman $\rightarrow$ **Import** cả 3 file $\rightarrow$ Chọn Environment mong muốn ở góc phải trên $\rightarrow$ Bấm **Run Collection** để Postman tự động đăng nhập lấy JWT, gắn Bearer Token kiểm thử phân quyền và dọn dẹp đơn hàng thử nghiệm.
+- **Qua dòng lệnh tự động (Newman CLI — tích hợp trong CI):**
+  ```bash
+  cd Backend
+  npm run test:postman
+  ```
 
 ---
 

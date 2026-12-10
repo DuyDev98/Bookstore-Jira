@@ -117,7 +117,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Container Smoke Test (Run built image & test API + MySQL)
+      - name: Start built Docker container for testing
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
         run: |
@@ -153,9 +153,17 @@ jobs:
             exit 1
           fi
 
-          curl -fsS http://127.0.0.1:5001/api/sach | grep -q "TenSach"
-          echo "✅ Container Smoke Test passed: Web UI and /api/sach responded with seeded data!"
-          docker rm -f bookstore_smoke
+          echo "✅ Container bookstore_smoke is up and listening on port 5001!"
+
+      - name: Run Postman Collection API & RBAC Tests (Newman)
+        run: |
+          npx --yes newman@6.2.1 run Backend/postman/Bookstore_API.postman_collection.json \
+            -e Backend/postman/Bookstore_Local_Docker.postman_environment.json
+
+      - name: Stop & remove smoke test container
+        if: always()
+        run: |
+          docker rm -f bookstore_smoke || true
 
       - name: Log in to GitHub Container Registry (ghcr.io)
         if: github.event_name != 'pull_request'
