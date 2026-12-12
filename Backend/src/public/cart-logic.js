@@ -26,15 +26,15 @@ function checkCartAuth(res) {
 /* ==========================================================================
    FIX LỖI: KIỂM TRA TOKEN THAY VÌ MaKH
    ========================================================================== */
-async function addToCart(id, qty = 1) {
+async function submitAddToCart(id, qty = 1) {
     // 1. Kiểm tra Token (Chắc chắn hơn MaKH)
     const token = localStorage.getItem("token");
 
     if (!token) {
-        if(confirm("Bạn cần đăng nhập để mua hàng. Đăng nhập ngay?")) {
+        if (confirm("Bạn cần đăng nhập để mua hàng. Đăng nhập ngay?")) {
             window.location.href = "../components/login.html";
         }
-        return;
+        return false;
     }
 
     // 2. Lấy ID sách (Nếu gọi từ trang chi tiết)
@@ -44,7 +44,10 @@ async function addToCart(id, qty = 1) {
         if (qtyInput) qty = parseInt(qtyInput.value) || 1;
     }
 
-    if (!id) return alert("Lỗi: Không tìm thấy mã sách!");
+    if (!id) {
+        alert("Lỗi: Không tìm thấy mã sách!");
+        return false;
+    }
 
     // 3. Gửi API (Kèm Token trong Header)
     try {
@@ -63,18 +66,36 @@ async function addToCart(id, qty = 1) {
         const data = await res.json();
 
         if (res.ok && data.status === "OK") {
-            alert("✅ Đã thêm vào giỏ hàng!");
             if (typeof updateCartBadge === 'function') updateCartBadge();
+            return true;
         } else if (res.status === 401 || res.status === 403) {
             alert("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại!");
             localStorage.clear();
             window.location.href = "../components/login.html";
+            return false;
         } else {
             alert("Lỗi: " + (data.message || "Không thể thêm vào giỏ"));
+            return false;
         }
     } catch (err) {
         console.error(err);
         alert("Lỗi kết nối Server!");
+        return false;
+    }
+}
+
+async function addToCart(id, qty = 1) {
+    const ok = await submitAddToCart(id, qty);
+    if (ok) {
+        alert("✅ Đã thêm vào giỏ hàng!");
+    }
+}
+
+async function buyNow(id, qty = 1) {
+    const ok = await submitAddToCart(id, qty);
+    if (ok) {
+        const prefix = typeof getRootPrefix === "function" ? getRootPrefix() : "../";
+        window.location.href = prefix + "pages/checkout.html";
     }
 }
 
