@@ -114,12 +114,12 @@ export async function ensureDatabase() {
             "INSERT IGNORE INTO loaisach (MaLoaiSach, TenLoaiSach) VALUES (1, 'Sách Bìa Mềm'), (2, 'Sách Bìa Cứng')"
           );
           await conn.query(`
-            INSERT IGNORE INTO sach (TenSach, AnhBia, GiaBan, SoLuongTon, PhanTramGiamGia, GiaSale, IsSale, NamXuatBan, LanTaiBan, MoTa, MaTG, MaNXB, MaLoaiSach, MaDanhMuc) VALUES
-            ('Cho Tôi Xin Một Vé Đi Tuổi Thơ', 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500&q=80', 90000, 45, 20, 72000, 1, 2022, 5, 'Tác phẩm nổi tiếng của Nguyễn Nhật Ánh', 1, 1, 1, 1),
-            ('Mắt Biếc', 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500&q=80', 110000, 30, 15, 93500, 1, 2021, 8, 'Câu chuyện tình cảm động của Ngạn và Hà Lan', 1, 1, 1, 1),
-            ('Đắc Nhân Tâm', 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=500&q=80', 88000, 100, 25, 66000, 1, 2023, 20, 'Nghệ thuật thu phục lòng người kinh điển', 2, 2, 1, 4),
-            ('Clean Code', 'https://images.unsplash.com/photo-1532012164546-f432f2e3dd48?w=500&q=80', 320000, 20, 10, 288000, 1, 2020, 3, 'Cẩm nang viết mã nguồn sạch cho lập trình viên', 3, 2, 2, 3),
-            ('Nhà Giả Kim', 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=500&q=80', 79000, 8, 0, NULL, 0, 2023, 15, 'Hành trình theo đuổi ước mơ của chàng chăn cừu Santiago', 2, 1, 1, 1)
+            INSERT IGNORE INTO sach (TenSach, AnhBia, GiaBan, SoLuongTon, PhanTramGiamGia, NamXuatBan, LanTaiBan, MoTa, MaTG, MaNXB, MaLoaiSach, MaDanhMuc) VALUES
+            ('Cho Tôi Xin Một Vé Đi Tuổi Thơ', 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500&q=80', 90000, 45, 20, 2022, 5, 'Tác phẩm nổi tiếng của Nguyễn Nhật Ánh', 1, 1, 1, 1),
+            ('Mắt Biếc', 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500&q=80', 110000, 30, 15, 2021, 8, 'Câu chuyện tình cảm động của Ngạn và Hà Lan', 1, 1, 1, 1),
+            ('Đắc Nhân Tâm', 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=500&q=80', 88000, 100, 25, 2023, 20, 'Nghệ thuật thu phục lòng người kinh điển', 2, 2, 1, 4),
+            ('Clean Code', 'https://images.unsplash.com/photo-1532012164546-f432f2e3dd48?w=500&q=80', 320000, 20, 10, 2020, 3, 'Cẩm nang viết mã nguồn sạch cho lập trình viên', 3, 2, 2, 3),
+            ('Nhà Giả Kim', 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=500&q=80', 79000, 8, 0, 2023, 15, 'Hành trình theo đuổi ước mơ của chàng chăn cừu Santiago', 2, 1, 1, 1)
           `);
           console.log("[Database] ✅ Đã khởi tạo schema và dữ liệu mẫu thành công!");
         }

@@ -175,8 +175,8 @@ test("Integration 2: Thêm sách, tính giá khuyến mãi tự động và nh�
   if (!dbAvailable) return t.skip("MySQL local chưa bật");
 
   const [insertRes] = await rootConn.query(
-    `INSERT INTO sach (TenSach, AnhBia, GiaBan, SoLuongTon, PhanTramGiamGia, GiaSale, IsSale, NamXuatBan, LanTaiBan, MoTa, MaTG, MaNXB, MaLoaiSach, MaDanhMuc)
-     VALUES ('Clean Architecture CI Test', 'images/Kt_01.png', 200000, 10, 20, 160000, 1, 2024, 1, 'Sách kiểm thử tích hợp', 1, 1, 1, 1)`
+    `INSERT INTO sach (TenSach, AnhBia, GiaBan, SoLuongTon, PhanTramGiamGia, NamXuatBan, LanTaiBan, MoTa, MaTG, MaNXB, MaLoaiSach, MaDanhMuc)
+     VALUES ('Clean Architecture CI Test', 'images/Kt_01.png', 200000, 10, 20, 2024, 1, 'Sách kiểm thử tích hợp', 1, 1, 1, 1)`
   );
   state.maSach = insertRes.insertId;
 
