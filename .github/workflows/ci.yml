@@ -1,4 +1,8 @@
+# Tên hiển thị của workflow trên tab "Actions" của GitHub
 name: CI/CD - Bookstore Backend (Docker + GHCR + Railway)
+
+
+# - Chạy tự động mỗi khi có commit push lên nhánh main
 
 on:
   push:
@@ -6,39 +10,51 @@ on:
   pull_request:
     branches: [ "main" ]
 
+# Biến môi trường dùng chung cho toàn bộ các job trong file này
 env:
+  # Địa chỉ kho lưu trữ Docker image của GitHub (GitHub Container Registry)
   REGISTRY: ghcr.io
 
+
+#   Stage 1 (CI): Lint + Unit/Integration Test
+#      └──(pass)──> Stage 2 (Docker): Build Image + Smoke Test bằng Newman + Push GHCR
+#                      └──(pass + chỉ khi push main)──> Stage 3 (CD): Deploy Railway + Healthcheck
 jobs:
-  # =========================================================================
+  
   # STAGE 1: CI — Kiểm tra cú pháp, Unit Test & MySQL Integration Test
-  # =========================================================================
+ 
+ 
   build-and-test:
     name: 1. CI - Lint & Integration Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest # Chạy trên máy ảo Linux (Ubuntu) do GitHub cung cấp
 
+   
     services:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-          MYSQL_DATABASE: bookstore_ci_test
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes" # Cho phép user root không cần mật khẩu trong môi trường test
+          MYSQL_DATABASE: bookstore_ci_test # Tự động tạo sẵn DB rỗng cho bài test
         ports:
-          - 3306:3306
+          - 3306:3306 
+        # Healthcheck: GitHub Actions sẽ đợi MySQL sẵn sàng nhận kết nối rồi mới chạy các step bên dưới
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -u root"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=12
 
+    # Mặc định mọi lệnh `run:` trong job này sẽ chạy bên trong thư mục Backend/
     defaults:
       run:
         working-directory: Backend
 
     steps:
+      # Bước 1: Tải mã nguồn từ repo GitHub về máy ảo runner
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # Bước 2: Cài Node.js bản 20 và bật cache thư mục npm để lần chạy sau cài gói nhanh hơn
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
@@ -46,16 +62,20 @@ jobs:
           cache: 'npm'
           cache-dependency-path: Backend/package-lock.json
 
+      # Bước 3: Cài đúng phiên bản các thư viện theo package-lock.json (nhanh & ổn định hơn npm install)
       - name: Install dependencies
         run: npm ci
 
+      # Bước 4: Kiểm tra cú pháp (syntax) toàn bộ file .js trong src/ (bỏ qua thư mục public/ của frontend)
+      # Nếu có file nào sai cú pháp JS, lệnh `node --check` sẽ fail và dừng pipeline ngay
       - name: Syntax check all JS files
         run: |
           find src -name "*.js" -not -path "*/public/*" -exec node --check {} +
 
+      # Bước 5: Chạy toàn bộ bộ test (Unit Test + Integration Test với MySQL thật ở trên)
       - name: Run Unit & MySQL Integration Test Suite
         env:
-          CI: "true"
+          CI: "true" # Báo cho code test biết đang chạy trên CI → bắt buộc chạy test DB, không được skip
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
           DB_USER: root
@@ -63,17 +83,20 @@ jobs:
           TEST_DB_NAME: bookstore_ci_test
         run: npm test
 
-  # =========================================================================
   # STAGE 2: DOCKER — Build Image, Chạy thử Container thật & Push lên GHCR
-  # =========================================================================
+  # Mục đích: Đóng gói app thành Docker image, chạy thử xem container có sống & API có đúng không,
+  #           rồi mới lưu image lên GitHub Container Registry (ghcr.io)
+
   docker-build-and-push:
     name: 2. Docker - Build, Container Smoke Test & Push GHCR
-    needs: build-and-test
+    needs: build-and-test # Chỉ chạy khi Stage 1 (build-and-test) thành công
     runs-on: ubuntu-latest
+    # Cấp quyền cho GITHUB_TOKEN của job này được đọc code và đẩy package (Docker image) lên GHCR
     permissions:
       contents: read
       packages: write
 
+    # Tạo một MySQL 8.0 riêng cho container app kết nối khi chạy Smoke Test
     services:
       mysql:
         image: mysql:8.0
@@ -89,14 +112,18 @@ jobs:
           --health-retries=12
 
     steps:
+      # Bước 1: Tải mã nguồn về runner
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # Bước 2: Cài Docker Buildx để hỗ trợ build hiện đại và cache layer trên GitHub Actions
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # Bước 3: Tự động sinh danh sách tag & nhãn (labels) cho Docker image
+      # Ví dụ: ghcr.io/<user>/<repo>:latest, :main, :sha-abc1234
       - name: Extract Docker metadata (tags & OCI labels)
-        id: meta
+        id: meta # Đặt id để các bước sau lấy output qua ${{ steps.meta.outputs.tags }}
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository }}
@@ -106,6 +133,8 @@ jobs:
             type=ref,event=pr
             type=sha,prefix=sha-
 
+      # Bước 4: Build Docker image từ Backend/Dockerfile
+      # Lưu ý: `load: true` để nạp image vào Docker cục bộ của runner (chưa push ngay, phải test trước)
       - name: Build Docker image with layer cache
         uses: docker/build-push-action@v6
         with:
@@ -114,16 +143,19 @@ jobs:
           load: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
+          cache-from: type=gha # Tận dụng cache layer từ lần build trước trên GitHub Actions
           cache-to: type=gha,mode=max
 
+      # Bước 5: Chạy thử container thật từ image vừa build để kiểm tra app có khởi động được không
       - name: Start built Docker container for testing
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
         run: |
+          # Lấy tag đầu tiên trong danh sách tags để chạy container
           IMAGE_TAG=$(echo "$TAGS" | head -n 1)
           echo "Starting container from built image: $IMAGE_TAG"
 
+          # Chạy container ở chế độ nền (-d), map cổng 5001 và trỏ DB_HOST về MySQL của runner
           docker run -d --name bookstore_smoke \
             --add-host=host.docker.internal:host-gateway \
             -p 5001:5001 \
@@ -137,6 +169,7 @@ jobs:
             -e ACCESS_TOKEN_SECRET=ci_smoke_secret \
             "$IMAGE_TAG"
 
+          # Vòng lặp kiểm tra tối đa 30 lần x 2 giây = 60 giây xem server đã nghe cổng 5001 chưa
           echo "Waiting for container to initialize DB schema, seed data, and listen on :5001..."
           READY=0
           for i in $(seq 1 30); do
@@ -147,6 +180,7 @@ jobs:
             sleep 2
           done
 
+          # Nếu sau 60s vẫn không phản hồi → in log container để dễ debug và cho job fail
           if [ "$READY" -ne 1 ]; then
             echo "❌ Container failed to become ready within 60s. Container logs:"
             docker logs bookstore_smoke
@@ -155,16 +189,21 @@ jobs:
 
           echo "✅ Container bookstore_smoke is up and listening on port 5001!"
 
+      # Bước 6: Chạy bộ Postman Collection bằng Newman nhắm vào container vừa bật ở cổng 5001
+      # Kiểm tra toàn bộ API & phân quyền RBAC trên bản build Docker thật
       - name: Run Postman Collection API & RBAC Tests (Newman)
         run: |
           npx --yes newman@6.2.1 run Backend/postman/Bookstore_API.postman_collection.json \
             -e Backend/postman/Bookstore_Local_Docker.postman_environment.json
 
+      # Bước 7: Dọn dẹp container test (`if: always()` đảm bảo luôn dọn dù bước Newman pass hay fail)
       - name: Stop & remove smoke test container
         if: always()
         run: |
           docker rm -f bookstore_smoke || true
 
+      # Bước 8: Đăng nhập GHCR để chuẩn bị push image
+      # Điều kiện `!= 'pull_request'`: chỉ push khi push code thật lên nhánh, KHÔNG push khi chỉ mở PR
       - name: Log in to GitHub Container Registry (ghcr.io)
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
@@ -173,6 +212,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Bước 9: Đẩy toàn bộ các tag của image đã vượt qua bài test lên GHCR
       - name: Push verified Docker image tags to GHCR
         if: github.event_name != 'pull_request'
         env:
@@ -187,34 +227,46 @@ jobs:
 
   # =========================================================================
   # STAGE 3: CD — Triển khai lên Railway Production & Kiểm thử sau Deploy
+  # Mục đích: Tự động đưa phiên bản mới nhất lên server thật (Production) và kiểm tra sống/chết
   # =========================================================================
   deploy-production:
     name: 3. CD - Deploy to Railway & Production Smoke Test
-    needs: docker-build-and-push
+    needs: docker-build-and-push # Chỉ chạy khi Stage 2 (Docker + Newman + Push GHCR) pass
+    # Điều kiện kép: CHỈ deploy khi có sự kiện `push` trực tiếp vào nhánh `main` (không deploy trên PR)
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
+      # Bước 1: Tải mã nguồn mới nhất về để Railway CLI đóng gói gửi lên server
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # Bước 2: Cài công cụ dòng lệnh của Railway
       - name: Install Railway CLI
         run: npm install -g @railway/cli
 
+      # Bước 3: Kích hoạt deploy lên Railway Production
       - name: Deploy Backend to Railway Production
         env:
+          # Lấy token bí mật lưu trong GitHub Settings → Secrets and variables → Actions
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
+          # Nếu có RAILWAY_TOKEN: chủ động đẩy code lên đúng project/service trên Railway (--detach: không chờ log build)
           if [ -n "$RAILWAY_TOKEN" ]; then
             railway up --project f7bdfc4b-9deb-4ca7-91ed-e8345f3400ba --environment production --service Bookstore-Jira --detach
           else
+            # Nếu chưa set RAILWAY_TOKEN: dựa vào tính năng tự deploy của Railway GitHub App khi push main
             echo "RAILWAY_TOKEN secret is not set — relying on Railway GitHub App auto-deploy."
           fi
 
+      # Bước 4: Kiểm tra sức khỏe (Healthcheck / Smoke Test) trên môi trường Production thật
       - name: Post-Deploy Smoke Test (Production Healthcheck)
         run: |
           echo "Waiting for production service to settle..."
+          # Chờ 20s để Railway khởi động xong phiên bản mới
           sleep 20
+          # Kiểm tra trang chủ trả về HTTP 200 (thử lại tối đa 5 lần, mỗi lần cách nhau 5 giây)
           curl -fsS --retry 5 --retry-delay 5 https://bookstore-jira-production.up.railway.app/ > /dev/null
+          # Kiểm tra API /api/sach hoạt động và có trả về dữ liệu sách (chứa trường "TenSach")
           curl -fsS --retry 5 --retry-delay 5 https://bookstore-jira-production.up.railway.app/api/sach | grep -q "TenSach"
           echo "Production Web and API /api/sach are healthy!"

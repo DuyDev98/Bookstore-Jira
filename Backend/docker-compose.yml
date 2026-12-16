@@ -14,7 +14,8 @@ services:
       - "3307:3306"          # map 3307 ra ngoài tránh xung đột MySQL local
     volumes:
       - db_data:/var/lib/mysql                    # persist dữ liệu
-      - ./database/SQLQuery1.sql:/docker-entrypoint-initdb.d/01_schema.sql  # auto import schema
+      - ./database/schema_clean.sql:/docker-entrypoint-initdb.d/01_schema.sql  # auto import schema
+      - ./database/full_seed_data.sql:/docker-entrypoint-initdb.d/02_seed.sql  # auto import dữ liệu mẫu
     networks:
       - bookstore_net
     healthcheck:

@@ -95,8 +95,8 @@ after(async () => {
     await closePoolFn();
   }
   if (rootConn) {
-    await rootConn.query(`DROP DATABASE IF EXISTS \`${TEST_DB_NAME}\`;`).catch(() => {});
-    await rootConn.end().catch(() => {});
+    await rootConn.query(`DROP DATABASE IF EXISTS \`${TEST_DB_NAME}\`;`).catch(() => { });
+    await rootConn.end().catch(() => { });
   }
 });
 
@@ -476,4 +476,74 @@ test("Integration 6: Bình luận mới ở trạng thái chờ duyệt (pending
   const listAfter = Array.isArray(publicAfter) ? publicAfter : publicAfter.data || [];
   assert.equal(listAfter.length, 1);
   assert.equal(listAfter[0].NoiDung, "Sách in rất đẹp, đóng gói chắc chắn!");
+});
+
+test("Integration 7: CRUD & RBAC cho Danh mục (/api/danhmuc) và chi tiết Sách (/api/sach/:id)", async (t) => {
+  if (!dbAvailable) return t.skip("MySQL local chưa bật");
+
+  // 1. Khách hàng thường thêm danh mục -> bị chặn 403
+  const forbiddenCreate = await fetch(`${baseUrl}/api/danhmuc`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.customerToken}`,
+    },
+    body: JSON.stringify({ TenDanhMuc: "Kinh Tế", ParentID: null }),
+  });
+  assert.equal(forbiddenCreate.status, 403);
+
+  // 2. Admin thêm danh mục mới -> 201; kiểm tra danh sách công khai
+  const createRes = await fetch(`${baseUrl}/api/danhmuc`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.adminToken}`,
+    },
+    body: JSON.stringify({ TenDanhMuc: "Kỹ Năng Sống", ParentID: null }),
+  });
+  assert.equal(createRes.status, 201);
+
+  const listRes = await fetch(`${baseUrl}/api/danhmuc`);
+  assert.equal(listRes.status, 200);
+  const listBody = await listRes.json();
+  assert.equal(listBody.status, "OK");
+  const createdCat = (listBody.data || []).find((c) => c.TenDanhMuc === "Kỹ Năng Sống");
+  assert.ok(createdCat, "Danh mục mới phải xuất hiện trong GET /api/danhmuc");
+
+  // 3. Lấy chi tiết sách công khai qua GET /api/sach/:id
+  const bookDetailRes = await fetch(`${baseUrl}/api/sach/${state.maSach}`);
+  assert.equal(bookDetailRes.status, 200);
+  const bookDetailBody = await bookDetailRes.json();
+  const book = bookDetailBody.data || bookDetailBody;
+  assert.equal(Number(book.MaSach), Number(state.maSach));
+});
+
+test("Integration 8: Lịch sử đơn hàng theo khách hàng & chi tiết đơn hàng (RBAC Ownership)", async (t) => {
+  if (!dbAvailable) return t.skip("MySQL local chưa bật");
+
+  // 1. Khách hàng khác cố xem lịch sử đơn của ci_buyer -> bị chặn 403
+  const forbiddenHistory = await fetch(`${baseUrl}/api/orders/customer/${state.maKH}`, {
+    headers: { Authorization: `Bearer ${state.otherCustomerToken}` },
+  });
+  assert.equal(forbiddenHistory.status, 403);
+
+  // 2. Chính chủ xem lịch sử đơn của mình -> 200 và có đủ 2 đơn đã tạo
+  const historyRes = await fetch(`${baseUrl}/api/orders/customer/${state.maKH}`, {
+    headers: { Authorization: `Bearer ${state.customerToken}` },
+  });
+  assert.equal(historyRes.status, 200);
+  const historyBody = await historyRes.json();
+  const orders = Array.isArray(historyBody) ? historyBody : historyBody.data || [];
+  assert.ok(orders.length >= 2, "Phải có ít nhất 2 đơn hàng của khách hàng test");
+
+  // 3. Khách hàng khác cố xem chi tiết đơn hàng của ci_buyer -> bị chặn 403; chủ đơn xem -> 200
+  const forbiddenDetail = await fetch(`${baseUrl}/api/orders/${state.deliveredOrderId}`, {
+    headers: { Authorization: `Bearer ${state.otherCustomerToken}` },
+  });
+  assert.equal(forbiddenDetail.status, 403);
+
+  const detailRes = await fetch(`${baseUrl}/api/orders/${state.deliveredOrderId}`, {
+    headers: { Authorization: `Bearer ${state.customerToken}` },
+  });
+  assert.equal(detailRes.status, 200);
 });

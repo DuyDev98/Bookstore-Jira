@@ -1,6 +1,6 @@
-# ============================================================
+
 # Stage 1: Build — cài dependencies
-# ============================================================
+
 FROM node:20-alpine AS builder
 
 WORKDIR /app
@@ -11,9 +11,9 @@ COPY package*.json ./
 # Chỉ cài production dependencies
 RUN npm ci --omit=dev
 
-# ============================================================
+
 # Stage 2: Runtime — image nhẹ nhất có thể
-# ============================================================
+
 FROM node:20-alpine
 
 WORKDIR /app

@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-import { verifyToken, requireAdmin } from "../src/middleware/authMiddleware.js";
+import { verifyToken, requireAdmin, requireOwnerOrAdmin } from "../src/middleware/authMiddleware.js";
 import { Sach } from "../src/modules/SachModel.js";
+import { CartController } from "../src/controller/CartController.js";
+import { createOrder, getOrdersByCustomer } from "../src/controller/OrderController.js";
 
 const JWT_SECRET = process.env.ACCESS_TOKEN_SECRET || process.env.JWT_SECRET || "access_token";
 
@@ -119,4 +121,117 @@ test("Bcrypt Compatibility: Xác thực chính xác cả hash $2b$ (Node.js) và
 
   assert.equal(await bcrypt.compare(plain, normalizedHash), true);
   assert.equal(await bcrypt.compare("SaiMatKhau", normalizedHash), false);
+});
+
+test("JWT Auth: verifyToken chấp nhận token truyền trực tiếp không có tiền tố Bearer", () => {
+  const token = jwt.sign({ id: "kh2", isAdmin: false, MaKH: 22 }, JWT_SECRET, {
+    expiresIn: "1h",
+  });
+
+  const req = { headers: { authorization: token } };
+  const res = createMockRes();
+  let nextCalled = false;
+
+  verifyToken(req, res, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, true);
+  assert.equal(req.user.MaKH, 22);
+  assert.equal(req.userRole, "USER");
+});
+
+test("RBAC requireOwnerOrAdmin: Chặn 401 khi thiếu req.user và cho phép Admin đi qua mọi tài nguyên", () => {
+  const unauthReq = { params: { maKH: "10" } };
+  const unauthRes = createMockRes();
+  let unauthNext = false;
+  requireOwnerOrAdmin(unauthReq, unauthRes, () => {
+    unauthNext = true;
+  });
+  assert.equal(unauthNext, false);
+  assert.equal(unauthRes.statusCode, 401);
+
+  const adminReq = { user: { isAdmin: true, MaKH: 0 }, params: { maKH: "99" } };
+  const adminRes = createMockRes();
+  let adminNext = false;
+  requireOwnerOrAdmin(adminReq, adminRes, () => {
+    adminNext = true;
+  });
+  assert.equal(adminNext, true);
+});
+
+test("RBAC requireOwnerOrAdmin: Khớp đúng MaKH từ params, body, query và chặn 403 khi khác chủ sở hữu", () => {
+  const ownerSources = [
+    { params: { maKH: "15" } },
+    { params: { id: 15 } },
+    { body: { MaKH: "15" }, params: {} },
+    { query: { maKH: "15" }, params: {} },
+    { query: { MaKH: 15 }, params: {} },
+  ];
+
+  for (const source of ownerSources) {
+    const req = { user: { isAdmin: false, MaKH: 15 }, ...source };
+    const res = createMockRes();
+    let allowed = false;
+    requireOwnerOrAdmin(req, res, () => {
+      allowed = true;
+    });
+    assert.equal(allowed, true);
+  }
+
+  const otherReq = { user: { isAdmin: false, MaKH: 15 }, params: { maKH: "16" } };
+  const otherRes = createMockRes();
+  let otherAllowed = false;
+  requireOwnerOrAdmin(otherReq, otherRes, () => {
+    otherAllowed = true;
+  });
+  assert.equal(otherAllowed, false);
+  assert.equal(otherRes.statusCode, 403);
+
+  const missingTargetReq = { user: { isAdmin: false, MaKH: 15 }, params: {} };
+  const missingTargetRes = createMockRes();
+  let missingTargetAllowed = false;
+  requireOwnerOrAdmin(missingTargetReq, missingTargetRes, () => {
+    missingTargetAllowed = true;
+  });
+  assert.equal(missingTargetAllowed, false);
+  assert.equal(missingTargetRes.statusCode, 403);
+});
+
+test("Domain Sach.tinhGiaSale: Xử lý đúng các biên (giảm 100%, chuỗi số, undefined)", () => {
+  assert.equal(Sach.tinhGiaSale({ GiaBan: 150000, PhanTramGiamGia: 100 }), 0);
+  assert.equal(Sach.tinhGiaSale({ GiaBan: "200000", PhanTramGiamGia: "10" }), 180000);
+  assert.equal(Sach.tinhGiaSale(undefined), 0);
+  assert.equal(Sach.tinhGiaSale({}), 0);
+});
+
+test("Controller Validation: CartController.addToCart từ chối khi thiếu MaKH trong token hoặc thiếu MaSach", async () => {
+  const noCustomerReq = { user: {}, body: { MaSach: 1, SoLuong: 1 } };
+  const noCustomerRes = createMockRes();
+  await CartController.addToCart(noCustomerReq, noCustomerRes);
+  assert.equal(noCustomerRes.statusCode, 401);
+
+  const noBookReq = { user: { MaKH: 5 }, body: { SoLuong: 2 } };
+  const noBookRes = createMockRes();
+  await CartController.addToCart(noBookReq, noBookRes);
+  assert.equal(noBookRes.statusCode, 400);
+});
+
+test("Controller Validation: OrderController.createOrder và getOrdersByCustomer trả 400 khi thiếu dữ liệu bắt buộc", async () => {
+  const badOrderReq = {
+    body: {
+      MaKH: 5,
+      TenNguoiNhan: "Nguyễn Văn A",
+      // Thiếu SDT và DiaChiGiaoHang
+    },
+  };
+  const badOrderRes = createMockRes();
+  await createOrder(badOrderReq, badOrderRes);
+  assert.equal(badOrderRes.statusCode, 400);
+  assert.equal(badOrderRes.body.status, "ERROR");
+
+  const badHistoryReq = { params: {} };
+  const badHistoryRes = createMockRes();
+  await getOrdersByCustomer(badHistoryReq, badHistoryRes);
+  assert.equal(badHistoryRes.statusCode, 400);
 });
